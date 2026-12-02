@@ -31,7 +31,7 @@ class AuthController extends Controller
             $user = Auth::user();
 
             if ($user->isStaff()) {
-                return redirect()->intended('/panel/dashboard');
+                return redirect()->intended(route('panel.dashboard'));
             }
 
             return redirect()->intended('/');

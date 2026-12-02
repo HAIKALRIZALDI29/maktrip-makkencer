@@ -196,6 +196,13 @@
                 @endguest
 
                 @auth
+                    @if(Auth::user()->isStaff())
+                        <a href="{{ route('panel.dashboard') }}"
+                           class="hidden sm:inline-flex items-center gap-1.5 bg-primary-container text-on-primary px-3 py-1.5 font-label text-label-sm font-semibold tracking-wider uppercase hover:bg-primary transition-colors">
+                            <span class="material-symbols-outlined text-[16px]">dashboard</span>
+                            Panel
+                        </a>
+                    @endif
                     <a href="{{ route('profile.index') }}"
                        class="font-label text-label-md uppercase tracking-wider text-secondary hover:text-primary transition-colors hidden md:block {{ request()->routeIs('profile.*') ? 'text-primary font-bold' : '' }}">
                         {{ Auth::user()->name }}
@@ -241,6 +248,13 @@
                     <a href="{{ route('register') }}" class="px-6 py-3.5 font-label text-label-md uppercase tracking-wider text-primary">Daftar</a>
                 @endguest
                 @auth
+                    @if(Auth::user()->isStaff())
+                        <a href="{{ route('panel.dashboard') }}"
+                           class="px-6 py-3.5 font-label text-label-md uppercase tracking-wider text-primary font-bold bg-secondary-container/30 flex items-center gap-2">
+                            <span class="material-symbols-outlined text-[18px]">dashboard</span>
+                            Panel Staff &amp; Admin
+                        </a>
+                    @endif
                     <a href="{{ route('profile.index') }}" class="px-6 py-3.5 font-label text-label-md uppercase tracking-wider text-primary">
                         Profil — {{ Auth::user()->name }}
                     </a>
