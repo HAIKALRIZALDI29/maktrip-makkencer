@@ -1,9 +1,13 @@
 <?php
 
-use Illuminate\Support\Facades\Route;
+use App\Http\Controllers\Panel\ArticleController;
+use App\Http\Controllers\Panel\BookingController;
+use App\Http\Controllers\Panel\CancellationController;
 use App\Http\Controllers\Panel\DashboardController;
 use App\Http\Controllers\Panel\ItemController;
-use App\Http\Controllers\Panel\ArticleController;
+use App\Http\Controllers\Panel\StaffLogController;
+use App\Http\Controllers\Panel\UserController;
+use Illuminate\Support\Facades\Route;
 
 Route::middleware(['auth', 'role:staff,admin'])
     ->prefix('panel')
@@ -20,20 +24,20 @@ Route::middleware(['auth', 'role:staff,admin'])
         // Articles CRUD
         Route::resource('articles', ArticleController::class)->except(['show']);
 
-        // Tahap 2 Placeholders
-        Route::get('cancellations', function () {
-            return view('panel.placeholder', ['title' => 'Pengajuan Pembatalan']);
-        })->name('cancellations.index');
+        // Transaksi & Kondisi Pengembalian Alat
+        Route::get('bookings', [BookingController::class, 'index'])->name('bookings.index');
+        Route::get('bookings/{booking}', [BookingController::class, 'show'])->name('bookings.show');
+        Route::patch('bookings/{booking}/items/{bookingItem}', [BookingController::class, 'updateItemCondition'])->name('bookings.items.update');
+        Route::patch('bookings/{booking}/complete', [BookingController::class, 'complete'])->name('bookings.complete');
 
-        Route::get('item-conditions', function () {
-            return view('panel.placeholder', ['title' => 'Kondisi Alat']);
-        })->name('item-conditions.index');
+        // Pengajuan Pembatalan & Refund
+        Route::get('cancellations', [CancellationController::class, 'index'])->name('cancellations.index');
+        Route::patch('cancellations/{cancellation}/approve', [CancellationController::class, 'approve'])->name('cancellations.approve');
+        Route::patch('cancellations/{cancellation}/reject', [CancellationController::class, 'reject'])->name('cancellations.reject');
 
-        Route::get('accounts', function () {
-            return view('panel.placeholder', ['title' => 'Manajemen Akun']);
-        })->name('accounts.index');
-
-        Route::get('staff-logs', function () {
-            return view('panel.placeholder', ['title' => 'Catatan Tindakan Staff']);
-        })->name('staff-logs.index');
+        // Rute Khusus Admin
+        Route::middleware('role:admin')->group(function () {
+            Route::resource('users', UserController::class)->except(['show']);
+            Route::get('logs', [StaffLogController::class, 'index'])->name('logs.index');
+        });
     });
