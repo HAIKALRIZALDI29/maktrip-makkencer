@@ -146,31 +146,70 @@
     </div>
 </section>
 
-{{-- ═══ STATISTIK PENYEWAAN (Placeholder Tahap 2) ═══ --}}
-<section class="w-full px-6 lg:px-12 py-16 border-b border-outline-variant bg-surface-container">
+{{-- ═══ STATISTIK PENYEWAAN & KETERSEDIAAN ═══ --}}
+<section class="w-full px-6 lg:px-12 py-16 border-b border-outline-variant bg-surface-container" id="statistik">
     <div class="max-w-7xl mx-auto">
         <div class="mb-10">
             <span class="font-label text-label-sm uppercase tracking-widest text-secondary font-semibold block mb-1">Analitik Inventaris</span>
-            <h2 class="font-headline text-headline-md text-primary">Statistik Penyewaan</h2>
-            <p class="font-body text-body-md text-on-surface-variant mt-1">Visualisasi data ekspedisi akan tersedia setelah Tahap 2.</p>
+            <h2 class="font-headline text-headline-md text-primary">Statistik Penyewaan &amp; Ketersediaan</h2>
+            <p class="font-body text-body-md text-on-surface-variant mt-1">Ringkasan aktivitas reservasi dan pemakaian stok langsung dari basis data Maktrip MakKencer.</p>
         </div>
 
-        <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
-            @foreach(['Tren Penyewaan Bulanan', 'Distribusi Kategori Alat', 'Tingkat Ketersediaan Stok'] as $i => $label)
-                <div class="border border-outline-variant bg-surface-container-lowest p-6 space-y-4">
-                    <div class="flex items-center justify-between">
-                        <span class="font-label text-label-sm uppercase tracking-widest text-secondary font-bold">{{ $label }}</span>
-                        <span class="px-2 py-0.5 border border-outline-variant font-label text-label-sm uppercase tracking-wider text-on-surface-variant">Tahap 2</span>
-                    </div>
-                    <div class="flex items-center justify-center h-40 border border-dashed border-outline-variant bg-surface-container">
-                        <div class="text-center space-y-2">
-                            <canvas class="hidden" width="300" height="150" aria-label="Grafik {{ $label }}"></canvas>
-                            <span class="material-symbols-outlined text-[36px] text-outline-variant block">bar_chart</span>
-                            <p class="font-label text-label-sm uppercase tracking-widest text-on-surface-variant">Grafik Statistik Tahap 2</p>
-                        </div>
+        <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+
+            {{-- a) Tren Penyewaan --}}
+            <div class="border border-outline-variant bg-surface-container-lowest p-6 space-y-4">
+                <div>
+                    <span class="font-label text-label-sm uppercase tracking-widest text-secondary font-bold block">Tren Penyewaan Bulanan</span>
+                    <div class="mt-2 flex items-baseline gap-2">
+                        <span class="font-headline text-headline-lg text-primary-container font-bold text-glow">{{ $charts['tren']['total'] }}</span>
+                        <span class="font-label text-label-sm uppercase tracking-wider text-on-surface-variant">reservasi · 6 bulan terakhir</span>
                     </div>
                 </div>
-            @endforeach
+                <div class="relative h-56">
+                    <canvas id="chart-tren" aria-label="Grafik garis tren penyewaan per bulan" role="img"></canvas>
+                </div>
+            </div>
+
+            {{-- b) Status Transaksi & Pembatalan --}}
+            <div class="border border-outline-variant bg-surface-container-lowest p-6 space-y-4">
+                <div>
+                    <span class="font-label text-label-sm uppercase tracking-widest text-secondary font-bold block">Status Transaksi &amp; Pembatalan</span>
+                    <div class="mt-2 flex items-baseline gap-2">
+                        <span class="font-headline text-headline-lg text-primary-container font-bold text-glow">{{ $charts['status']['total'] }}</span>
+                        <span class="font-label text-label-sm uppercase tracking-wider text-on-surface-variant">total transaksi</span>
+                    </div>
+                </div>
+                <div class="relative h-56">
+                    @if($charts['status']['total'] > 0)
+                        <canvas id="chart-status" aria-label="Grafik donat status transaksi" role="img"></canvas>
+                    @else
+                        <div class="h-full flex items-center justify-center border border-dashed border-outline-variant bg-surface-container">
+                            <p class="font-label text-label-sm uppercase tracking-widest text-on-surface-variant">Belum ada transaksi</p>
+                        </div>
+                    @endif
+                </div>
+            </div>
+
+            {{-- c) Pemakaian Stok --}}
+            <div class="border border-outline-variant bg-surface-container-lowest p-6 space-y-4">
+                <div>
+                    <span class="font-label text-label-sm uppercase tracking-widest text-secondary font-bold block">Pemakaian Stok per Kategori</span>
+                    <div class="mt-2 flex items-baseline gap-2">
+                        <span class="font-headline text-headline-lg text-primary-container font-bold text-glow">{{ $charts['stok']['terpakaiSemua'] }}/{{ $charts['stok']['totalSemua'] }}</span>
+                        <span class="font-label text-label-sm uppercase tracking-wider text-on-surface-variant">unit terpakai hari ini</span>
+                    </div>
+                </div>
+                <div class="relative h-56">
+                    @if(count($charts['stok']['labels']) > 0)
+                        <canvas id="chart-stok" aria-label="Grafik batang horizontal pemakaian stok per kategori" role="img"></canvas>
+                    @else
+                        <div class="h-full flex items-center justify-center border border-dashed border-outline-variant bg-surface-container">
+                            <p class="font-label text-label-sm uppercase tracking-widest text-on-surface-variant">Belum ada item</p>
+                        </div>
+                    @endif
+                </div>
+            </div>
         </div>
     </div>
 </section>
@@ -274,3 +313,115 @@
 </section>
 
 @endsection
+
+@push('scripts')
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.7/dist/chart.umd.min.js"></script>
+<script>
+    (function () {
+        const charts = @json($charts);
+        const OLIVE = '#4B6043', SAGE = '#6D7F63', SAND = '#B5946B';
+        const GRID = '#D6D5CE', INK = '#263322';
+
+        Chart.defaults.font.family = "'Plus Jakarta Sans', sans-serif";
+        Chart.defaults.font.size = 11;
+        Chart.defaults.color = INK;
+        Chart.defaults.plugins.legend.labels.boxWidth = 10;
+        Chart.defaults.plugins.legend.labels.boxHeight = 10;
+
+        const tooltip = {
+            backgroundColor: INK,
+            titleColor: '#F5F4EF',
+            bodyColor: '#F5F4EF',
+            cornerRadius: 0,
+            displayColors: false
+        };
+
+        // a) Garis: tren penyewaan
+        new Chart(document.getElementById('chart-tren'), {
+            type: 'line',
+            data: {
+                labels: charts.tren.labels,
+                datasets: [{
+                    label: 'Reservasi',
+                    data: charts.tren.data,
+                    borderColor: OLIVE,
+                    backgroundColor: OLIVE,
+                    borderWidth: 2,
+                    pointRadius: 3,
+                    pointStyle: 'rect',
+                    tension: 0
+                }]
+            },
+            options: {
+                responsive: true,
+                maintainAspectRatio: false,
+                plugins: { legend: { display: false }, tooltip },
+                scales: {
+                    x: { grid: { display: false }, border: { color: GRID } },
+                    y: { beginAtZero: true, ticks: { precision: 0 }, grid: { color: GRID }, border: { display: false } }
+                }
+            }
+        });
+
+        // b) Donat: status transaksi
+        const elStatus = document.getElementById('chart-status');
+        if (elStatus) {
+            new Chart(elStatus, {
+                type: 'doughnut',
+                data: {
+                    labels: charts.status.labels,
+                    datasets: [{
+                        data: charts.status.data,
+                        backgroundColor: [OLIVE, SAGE, SAND],
+                        borderColor: '#FFFFFF',
+                        borderWidth: 2,
+                        borderRadius: 0
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    cutout: '62%',
+                    plugins: { legend: { position: 'bottom' }, tooltip: { ...tooltip, displayColors: true } }
+                }
+            });
+        }
+
+        // c) Batang horizontal: pemakaian stok per kategori
+        const elStok = document.getElementById('chart-stok');
+        if (elStok) {
+            new Chart(elStok, {
+                type: 'bar',
+                data: {
+                    labels: charts.stok.labels,
+                    datasets: [{
+                        label: 'Pemakaian stok (%)',
+                        data: charts.stok.persen,
+                        backgroundColor: [OLIVE, SAGE, SAND],
+                        borderWidth: 0,
+                        borderRadius: 0
+                    }]
+                },
+                options: {
+                    indexAxis: 'y',
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: {
+                        legend: { display: false },
+                        tooltip: {
+                            ...tooltip,
+                            callbacks: {
+                                label: (ctx) => ctx.parsed.x + '% (' + charts.stok.terpakai[ctx.dataIndex] + ' dari ' + charts.stok.total[ctx.dataIndex] + ' unit)'
+                            }
+                        }
+                    },
+                    scales: {
+                        x: { beginAtZero: true, max: 100, ticks: { callback: (v) => v + '%' }, grid: { color: GRID }, border: { display: false } },
+                        y: { grid: { display: false }, border: { color: GRID } }
+                    }
+                }
+            });
+        }
+    })();
+</script>
+@endpush
