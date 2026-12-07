@@ -129,10 +129,130 @@
             text-transform: uppercase;
             padding: 2px 8px;
             border: 1px solid #D6D5CE;
+            border-radius: 0;
+            white-space: nowrap;
         }
         .badge-confirmed { background: #d5e9c7; color: #263322; border-color: #6D7F63; }
         .badge-completed { background: #4B6043; color: #F5F4EF; border-color: #263322; }
         .badge-cancelled { background: #ffdad6; color: #93000a; border-color: #ba1a1a; }
+
+        .badge-pending  { background: #ffddb5; color: #573e1d; border-color: #B5946B; }
+        .badge-approved { background: #d5e9c7; color: #263322; border-color: #6D7F63; }
+        .badge-rejected { background: #ffdad6; color: #93000a; border-color: #ba1a1a; }
+
+        .badge-belum_dicek { background: #EFECE4; color: #5A6356; border-color: #D6D5CE; }
+        .badge-baik        { background: #d5e9c7; color: #263322; border-color: #6D7F63; }
+        .badge-rusak       { background: #ffddb5; color: #573e1d; border-color: #B5946B; }
+        .badge-hilang      { background: #ffdad6; color: #93000a; border-color: #ba1a1a; }
+
+        .badge-admin { background: #263322; color: #F5F4EF; border-color: #263322; }
+        .badge-staff { background: #4B6043; color: #F5F4EF; border-color: #34482d; }
+        .badge-user  { background: #EFECE4; color: #5A6356; border-color: #D6D5CE; }
+
+        /* Filter tabs & toolbar */
+        .filter-tabs {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 0;
+            border: 1px solid #D6D5CE;
+            background: #FFFFFF;
+        }
+        .filter-tab {
+            padding: 9px 16px;
+            font-family: 'Plus Jakarta Sans', sans-serif;
+            font-size: 11px;
+            font-weight: 600;
+            letter-spacing: 0.08em;
+            text-transform: uppercase;
+            color: #5A6356;
+            text-decoration: none;
+            border-right: 1px solid #D6D5CE;
+            background: #FFFFFF;
+            transition: background 0.15s, color 0.15s;
+        }
+        .filter-tab:last-child { border-right: none; }
+        .filter-tab:hover { background: #FAF9F4; color: #263322; }
+        .filter-tab.active { background: #4B6043; color: #F5F4EF; }
+
+        /* Responsive Layout Grids */
+        .grid-2-1 { display: grid; grid-template-columns: 2fr 1fr; gap: 24px; align-items: start; }
+        .grid-2col { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+        .grid-4col { display: grid; grid-template-columns: repeat(4, 1fr); }
+
+        @media (max-width: 900px) {
+            .grid-2-1, .grid-2col { grid-template-columns: 1fr; }
+        }
+        @media (max-width: 768px) {
+            .grid-4col { grid-template-columns: 1fr 1fr; }
+        }
+        @media (max-width: 480px) {
+            .grid-4col { grid-template-columns: 1fr; }
+        }
+
+        /* Editorial Pagination (Laravel default tailwind markup without Tailwind CDN) */
+        nav[aria-label="Pagination Navigation"] {
+            font-family: 'Plus Jakarta Sans', sans-serif;
+            font-size: 12px;
+            color: #5A6356;
+        }
+        nav[aria-label="Pagination Navigation"] svg {
+            width: 16px;
+            height: 16px;
+            display: block;
+        }
+        nav[aria-label="Pagination Navigation"] .hidden.sm\:flex-1 {
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            justify-content: space-between;
+            gap: 12px;
+        }
+        nav[aria-label="Pagination Navigation"] .sm\:hidden {
+            display: none;
+        }
+        nav[aria-label="Pagination Navigation"] span.inline-flex.shadow-sm {
+            display: inline-flex;
+            box-shadow: none !important;
+            border-radius: 0 !important;
+        }
+        nav[aria-label="Pagination Navigation"] a,
+        nav[aria-label="Pagination Navigation"] span[aria-current="page"] > span,
+        nav[aria-label="Pagination Navigation"] span[aria-disabled="true"] > span {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            padding: 6px 11px;
+            border: 1px solid #D6D5CE;
+            margin-left: -1px;
+            border-radius: 0 !important;
+            text-decoration: none;
+            font-size: 11px;
+            font-weight: 600;
+            background: #FFFFFF;
+            color: #263322;
+        }
+        nav[aria-label="Pagination Navigation"] a:hover {
+            background: #EFECE4;
+        }
+        nav[aria-label="Pagination Navigation"] span[aria-current="page"] > span {
+            background: #4B6043;
+            color: #F5F4EF;
+            border-color: #4B6043;
+        }
+        nav[aria-label="Pagination Navigation"] span[aria-disabled="true"] > span {
+            color: #a6aba3;
+            background: #FAF9F4;
+            cursor: not-allowed;
+        }
+        @media (max-width: 640px) {
+            nav[aria-label="Pagination Navigation"] .hidden.sm\:flex-1 { display: none; }
+            nav[aria-label="Pagination Navigation"] .sm\:hidden {
+                display: flex;
+                align-items: center;
+                justify-content: space-between;
+                gap: 8px;
+            }
+        }
 
         /* Buttons */
         .btn-primary {
@@ -270,7 +390,7 @@
         <div style="padding: 6px 20px 4px; font-size:10px; font-weight:600; letter-spacing:0.1em; text-transform:uppercase; color:#4a5e46;">Utama</div>
 
         <a href="{{ route('panel.dashboard') }}"
-           class="sidebar-link {{ request()->routeIs('panel.dashboard') ? 'active' : '' }}">
+           class="sidebar-link {{ request()->routeIs('panel.dashboard*') ? 'active' : '' }}">
             <span class="material-symbols-outlined">dashboard</span>
             Ringkasan Dashboard
         </a>
@@ -289,36 +409,35 @@
 
         <hr class="sidebar-sep">
 
-        {{-- Tahap 2 Menus --}}
-        <div style="padding: 6px 20px 4px; font-size:10px; font-weight:600; letter-spacing:0.1em; text-transform:uppercase; color:#4a5e46;">Tahap 2</div>
+        {{-- Operasional Transaksi & Pembatalan --}}
+        <div style="padding: 6px 20px 4px; font-size:10px; font-weight:600; letter-spacing:0.1em; text-transform:uppercase; color:#4a5e46;">Operasional</div>
+
+        <a href="{{ route('panel.bookings.index') }}"
+           class="sidebar-link {{ request()->routeIs('panel.bookings.*') ? 'active' : '' }}">
+            <span class="material-symbols-outlined">content_paste_search</span>
+            Transaksi &amp; Kondisi Alat
+        </a>
 
         <a href="{{ route('panel.cancellations.index') }}"
            class="sidebar-link {{ request()->routeIs('panel.cancellations.*') ? 'active' : '' }}">
             <span class="material-symbols-outlined">cancel</span>
             Pengajuan Pembatalan
-            <span style="margin-left:auto; font-size:9px; padding:1px 5px; background:#344830; color:#6D7F63; letter-spacing:0.06em;">SOON</span>
-        </a>
-
-        <a href="{{ route('panel.item-conditions.index') }}"
-           class="sidebar-link {{ request()->routeIs('panel.item-conditions.*') ? 'active' : '' }}">
-            <span class="material-symbols-outlined">content_paste_search</span>
-            Kondisi Alat
-            <span style="margin-left:auto; font-size:9px; padding:1px 5px; background:#344830; color:#6D7F63; letter-spacing:0.06em;">SOON</span>
         </a>
 
         @if(Auth::user()->isAdmin())
-        <a href="{{ route('panel.accounts.index') }}"
-           class="sidebar-link {{ request()->routeIs('panel.accounts.*') ? 'active' : '' }}">
+        <hr class="sidebar-sep">
+        <div style="padding: 6px 20px 4px; font-size:10px; font-weight:600; letter-spacing:0.1em; text-transform:uppercase; color:#4a5e46;">Administrasi</div>
+
+        <a href="{{ route('panel.users.index') }}"
+           class="sidebar-link {{ request()->routeIs('panel.users.*') ? 'active' : '' }}">
             <span class="material-symbols-outlined">manage_accounts</span>
             Manajemen Akun
-            <span style="margin-left:auto; font-size:9px; padding:1px 5px; background:#344830; color:#6D7F63; letter-spacing:0.06em;">SOON</span>
         </a>
 
-        <a href="{{ route('panel.staff-logs.index') }}"
-           class="sidebar-link {{ request()->routeIs('panel.staff-logs.*') ? 'active' : '' }}">
+        <a href="{{ route('panel.logs.index') }}"
+           class="sidebar-link {{ request()->routeIs('panel.logs.*') ? 'active' : '' }}">
             <span class="material-symbols-outlined">history</span>
             Catatan Tindakan Staff
-            <span style="margin-left:auto; font-size:9px; padding:1px 5px; background:#344830; color:#6D7F63; letter-spacing:0.06em;">SOON</span>
         </a>
         @endif
     </nav>
@@ -359,7 +478,7 @@
 
     {{-- Flash Messages --}}
     @if(session('success'))
-    <div style="margin:16px 24px 0;" class="flash-success" style="padding:12px 16px; font-size:13px; font-weight:500;">
+    <div style="margin:16px 24px 0; font-size:13px; font-weight:500;" class="flash-success">
         <div style="padding:12px 16px; display:flex; align-items:center; gap:8px;">
             <span class="material-symbols-outlined" style="font-size:18px;">check_circle</span>
             {{ session('success') }}

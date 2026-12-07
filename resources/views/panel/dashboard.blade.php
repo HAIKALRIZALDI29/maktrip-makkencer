@@ -17,7 +17,7 @@
 </div>
 
 {{-- KPI Blocks --}}
-<div style="display:grid; grid-template-columns:repeat(4,1fr); border:1px solid #D6D5CE; background:#FFFFFF; margin-bottom:28px;">
+<div class="kpi-grid" style="display:grid; grid-template-columns:repeat(4,1fr); border:1px solid #D6D5CE; background:#FFFFFF; margin-bottom:28px;">
     {{-- KPI 1: Sewa Hari Ini --}}
     <div style="padding:24px; border-right:1px solid #D6D5CE;">
         <div style="font-family:'Plus Jakarta Sans',sans-serif; font-size:11px; font-weight:600; letter-spacing:0.08em; text-transform:uppercase; color:#6D7F63; margin-bottom:10px;">
@@ -76,9 +76,14 @@
         <h2 class="font-editorial" style="font-size:18px; font-weight:500; color:#263322; margin:0;">
             Transaksi Booking Terbaru
         </h2>
-        <span style="font-family:'Plus Jakarta Sans',sans-serif; font-size:11px; letter-spacing:0.08em; text-transform:uppercase; color:#6D7F63;">
-            {{ $bookings->count() }} Terakhir
-        </span>
+        <div style="display:flex; align-items:center; gap:16px;">
+            <span style="font-family:'Plus Jakarta Sans',sans-serif; font-size:11px; letter-spacing:0.08em; text-transform:uppercase; color:#6D7F63;">
+                {{ $bookings->count() }} Terakhir
+            </span>
+            <a href="{{ route('panel.bookings.index') }}" style="font-family:'Plus Jakarta Sans',sans-serif; font-size:11px; font-weight:600; letter-spacing:0.08em; text-transform:uppercase; color:#4B6043; text-decoration:none; border-bottom:1px solid #4B6043; padding-bottom:2px;">
+                Kelola Transaksi &rarr;
+            </a>
+        </div>
     </div>
 
     <div style="overflow-x:auto;">
@@ -97,9 +102,9 @@
                 @forelse($bookings as $booking)
                 <tr>
                     <td>
-                        <span style="font-family:'Plus Jakarta Sans',sans-serif; font-weight:700; font-size:12px; color:#263322; letter-spacing:0.04em;">
+                        <a href="{{ route('panel.bookings.show', $booking) }}" style="font-family:'Plus Jakarta Sans',sans-serif; font-weight:700; font-size:12px; color:#263322; letter-spacing:0.04em; text-decoration:none; border-bottom:1px solid #4B6043;">
                             {{ $booking->kode_booking }}
-                        </span>
+                        </a>
                     </td>
                     <td>
                         <div style="font-weight:600; color:#263322; font-size:13px;">{{ $booking->nama_pemesan }}</div>
