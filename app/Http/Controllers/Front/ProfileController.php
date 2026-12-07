@@ -16,7 +16,17 @@ class ProfileController extends Controller
     {
         $user = Auth::user();
 
-        return view('front.profile.index', compact('user'));
+        $bookings = $user->bookings()
+            ->with(['items.item', 'cancellation'])
+            ->latest()
+            ->get();
+
+        // Reservasi yang masih bisa diajukan pembatalan: confirmed & belum pernah diajukan.
+        $cancellableBookings = $bookings->filter(
+            fn ($booking) => $booking->status === 'confirmed' && $booking->cancellation === null
+        )->values();
+
+        return view('front.profile.index', compact('user', 'bookings', 'cancellableBookings'));
     }
 
     public function update(Request $request)

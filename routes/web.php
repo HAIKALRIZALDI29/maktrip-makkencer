@@ -6,6 +6,9 @@ use App\Http\Controllers\Front\CatalogController;
 use App\Http\Controllers\Front\ArticleController;
 use App\Http\Controllers\Front\AuthController;
 use App\Http\Controllers\Front\ProfileController;
+use App\Http\Controllers\Front\BookingController;
+use App\Http\Controllers\Front\CheckinController;
+use App\Http\Controllers\Front\CancellationController;
 
 // ─── PUBLIC FRONT ROUTES ─────────────────────────────────────────────────────
 
@@ -32,7 +35,21 @@ Route::post('/logout', [AuthController::class, 'logout'])->name('logout')->middl
 Route::middleware('auth')->prefix('profile')->name('profile.')->group(function () {
     Route::get('/', [ProfileController::class, 'index'])->name('index');
     Route::put('/', [ProfileController::class, 'update'])->name('update');
+    Route::post('/cancellations', [CancellationController::class, 'store'])->name('cancellations.store');
 });
+
+// Booking: keranjang multi-item & checkout
+Route::prefix('booking')->name('booking.')->group(function () {
+    Route::get('/', [BookingController::class, 'index'])->name('index');
+    Route::post('/cart', [BookingController::class, 'addToCart'])->name('cart.add');
+    Route::delete('/cart/{itemId}', [BookingController::class, 'removeFromCart'])->whereNumber('itemId')->name('cart.remove');
+    Route::post('/', [BookingController::class, 'store'])->name('store');
+    Route::get('/sukses', [BookingController::class, 'success'])->name('success');
+});
+
+// Cek booking & digital pickup pass
+Route::get('/checkin', [CheckinController::class, 'index'])->name('checkin.index');
+Route::post('/checkin', [CheckinController::class, 'search'])->middleware('throttle:20,1')->name('checkin.search');
 
 // ─── PANEL ROUTES ─────────────────────────────────────────────────────────────
 require __DIR__.'/panel.php';
