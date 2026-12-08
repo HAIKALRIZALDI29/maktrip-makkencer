@@ -101,16 +101,10 @@
                 @foreach($items as $item)
                     <div class="flex flex-col group">
                         {{-- Image --}}
-                        <div class="relative w-full aspect-[4/3] bg-surface-container-high overflow-hidden border border-outline-variant">
-                            @if($item->gambar)
-                                <img src="{{ asset('storage/'.$item->gambar) }}"
-                                     alt="{{ $item->nama }}"
-                                     class="w-full h-full object-cover transition-transform duration-500 group-hover:scale-105">
-                            @else
-                                <div class="w-full h-full flex items-center justify-center bg-surface-container">
-                                    <span class="material-symbols-outlined text-[40px] text-outline-variant">photo_camera</span>
-                                </div>
-                            @endif
+                        <div class="relative w-full aspect-[4/3] bg-surface-container-high overflow-hidden border border-[#D6D5CE] rounded-none">
+                            <img src="{{ $item->gambar_url }}"
+                                 alt="{{ $item->nama }}"
+                                 class="w-full h-full {{ $item->gambar ? 'object-cover transition-transform duration-500 group-hover:scale-105' : 'object-contain p-8 bg-surface-container opacity-40' }}">
                             {{-- Jenis Badge --}}
                             <div class="absolute top-2.5 left-2.5 bg-surface-container-low/95 px-2 py-0.5 border border-outline-variant font-label text-label-sm uppercase tracking-wider text-primary">
                                 {{ $item->jenis === 'glamping' ? 'Glamping' : 'Alat Gunung' }}
@@ -136,11 +130,24 @@
                                 </span>
                                 <span class="font-label text-label-sm uppercase tracking-wider text-on-surface-variant">/ hari</span>
                             </div>
-                            {{-- Tombol Tahap 2 --}}
-                            <button disabled
-                                    class="mt-3 w-full py-2.5 bg-surface-container border border-outline-variant font-label text-label-sm uppercase tracking-widest text-on-surface-variant cursor-not-allowed">
-                                Pesan (Segera Hadir)
-                            </button>
+                            {{-- Tombol Pesan Alat --}}
+                            @if($item->stok_total > 0)
+                                <form method="POST" action="{{ route('booking.cart.add') }}" class="mt-3">
+                                    @csrf
+                                    <input type="hidden" name="item_id" value="{{ $item->id }}">
+                                    <input type="hidden" name="jumlah_unit" value="1">
+                                    <button type="submit"
+                                            class="w-full py-2.5 bg-primary-container text-on-primary font-label text-label-sm uppercase tracking-widest font-bold hover:bg-primary transition-colors rounded-none flex items-center justify-center gap-1.5">
+                                        <span class="material-symbols-outlined text-[16px]">add_shopping_cart</span>
+                                        Pilih Sewa
+                                    </button>
+                                </form>
+                            @else
+                                <button disabled
+                                        class="mt-3 w-full py-2.5 bg-surface-container border border-outline-variant font-label text-label-sm uppercase tracking-widest text-on-surface-variant cursor-not-allowed rounded-none">
+                                    Stok Habis
+                                </button>
+                            @endif
                         </div>
                     </div>
                 @endforeach
@@ -149,7 +156,7 @@
             {{-- Pagination --}}
             @if($items->hasPages())
                 <div class="mt-14 pt-8 border-t border-outline-variant flex items-center justify-center gap-2">
-                    {{ $items->links('vendor.pagination.simple-tailwind') }}
+                    {{ $items->links() }}
                 </div>
             @endif
         @endif

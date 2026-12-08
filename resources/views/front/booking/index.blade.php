@@ -99,7 +99,7 @@
         @else
 
         {{-- ═══ CHECKOUT FORM ═══ --}}
-        <form method="POST" action="{{ route('booking.store') }}" id="checkout-form"
+        <form method="POST" action="{{ route('booking.checkout') }}" id="checkout-form"
               class="grid grid-cols-1 lg:grid-cols-12 gap-8">
             @csrf
 
@@ -116,8 +116,12 @@
                             @php $item = $row['item']; @endphp
                             <li class="p-6 flex flex-col sm:flex-row sm:items-center gap-4"
                                 data-cart-row
+                                data-item-id="{{ $item->id }}"
+                                data-update-url="{{ route('booking.cart.update', $item->id) }}"
                                 data-tarif="{{ $item->tarif_harian }}"
                                 data-jenis="{{ $item->jenis }}">
+                                <img src="{{ $item->gambar_url }}" alt="{{ $item->nama }}"
+                                     class="w-16 h-16 shrink-0 border border-[#D6D5CE] rounded-none {{ $item->gambar ? 'object-cover' : 'object-contain p-2 bg-surface-container opacity-50' }}">
                                 <div class="flex-1 min-w-0 space-y-1">
                                     <div class="font-label text-label-sm uppercase tracking-wider text-secondary">
                                         {{ $item->jenis === 'glamping' ? 'Glamping' : 'Alat Gunung' }} · {{ $item->kategori }}
@@ -125,6 +129,7 @@
                                     <h3 class="font-title text-title-md text-primary">{{ $item->nama }}</h3>
                                     <div class="font-body text-body-md text-on-surface-variant">
                                         Rp {{ number_format($item->tarif_harian, 0, ',', '.') }} / hari · stok total {{ $item->stok_total }} unit
+                                        <span class="ml-2 font-semibold text-primary" data-row-subtotal></span>
                                     </div>
                                     @error('items.'.$item->id)
                                         <div class="font-label text-label-sm text-error">{{ $message }}</div>
@@ -134,7 +139,7 @@
                                     <div class="space-y-1">
                                         <label for="items-{{ $item->id }}" class="{{ $labelClass }}">Unit</label>
                                         <input type="number" id="items-{{ $item->id }}" name="items[{{ $item->id }}]"
-                                               min="1" max="100"
+                                               min="1" max="{{ max(1, $item->stok_total) }}"
                                                value="{{ old('items.'.$item->id, $row['jumlah']) }}"
                                                data-qty
                                                class="w-24 bg-surface-container-lowest border border-outline-variant px-3 py-2.5 font-body text-body-md text-primary focus:outline-none focus:border-primary transition-colors @error('items.'.$item->id) border-error @enderror"
@@ -150,36 +155,6 @@
                         @endforeach
                     </ul>
                 </div>
-
-                {{-- Asuransi Glamping (hanya jika ada item glamping) --}}
-                @if($punyaGlamping)
-                    <div class="border border-outline-variant bg-surface-container-lowest">
-                        <div class="px-6 py-4 border-b border-outline-variant flex items-center gap-2">
-                            <span class="material-symbols-outlined text-primary text-[20px]">verified_user</span>
-                            <h2 class="font-title text-title-lg text-primary font-bold">Asuransi Proteksi Glamping</h2>
-                        </div>
-                        <div class="p-6 space-y-4">
-                            <label class="flex items-start gap-3 cursor-pointer">
-                                <input type="checkbox" name="pakai_asuransi" value="1" id="pakai_asuransi"
-                                       {{ old('pakai_asuransi') ? 'checked' : '' }}
-                                       class="mt-1 w-4 h-4 accent-[#4B6043]">
-                                <span class="font-body text-body-md text-on-surface">
-                                    Tambahkan asuransi untuk unit glamping
-                                    <span class="font-headline text-primary-container font-semibold text-glow-sm">
-                                        (+Rp {{ number_format($biayaAsuransi, 0, ',', '.') }} per unit glamping)
-                                    </span>
-                                </span>
-                            </label>
-                            <div class="p-4 border-l-2 border-primary-container bg-surface-container-low space-y-1.5">
-                                <span class="font-label text-label-sm uppercase tracking-widest text-primary font-bold block">Kebijakan Refund Pembatalan</span>
-                                <ul class="font-body text-body-md text-on-surface-variant space-y-1">
-                                    <li>• Dibatalkan <strong>lebih dari 3 hari</strong> sebelum tanggal mulai: refund <strong>100%</strong>.</li>
-                                    <li>• Dibatalkan <strong>3 hari atau kurang</strong> sebelum tanggal mulai: refund <strong>50%</strong>.</li>
-                                </ul>
-                            </div>
-                        </div>
-                    </div>
-                @endif
             </div>
 
             {{-- Kolom Kanan: Data Pemesan, Tanggal, Pembayaran --}}
@@ -278,12 +253,6 @@
                         <span>Sewa item</span>
                         <span id="sum-sewa">Rp 0</span>
                     </div>
-                    @if($punyaGlamping)
-                        <div class="flex items-baseline justify-between font-body text-body-md text-on-surface-variant">
-                            <span>Asuransi glamping</span>
-                            <span id="sum-asuransi">Rp 0</span>
-                        </div>
-                    @endif
                     <div class="pt-3 border-t border-outline-variant flex items-baseline justify-between">
                         <span class="font-label text-label-md uppercase tracking-wider text-primary font-bold">Total</span>
                         <span id="sum-total" class="font-headline text-headline-md text-primary-container font-semibold text-glow">Rp 0</span>
@@ -318,7 +287,6 @@
 @push('scripts')
 <script>
     (function () {
-        const BIAYA_ASURANSI = {{ (int) $biayaAsuransi }};
         const mulai = document.getElementById('tanggal_mulai');
         const selesai = document.getElementById('tanggal_selesai');
         const asuransi = document.getElementById('pakai_asuransi');
@@ -336,11 +304,16 @@
 
         function hitung() {
             const durasi = hitungDurasi();
-            let sewa = 0, unitGlamping = 0;
+            let sewa = 0;
 
             rows.forEach((row) => {
                 const qty = parseInt(row.querySelector('[data-qty]').value, 10) || 0;
-                sewa += parseInt(row.dataset.tarif, 10) * qty * durasi;
+                const rowSub = parseInt(row.dataset.tarif, 10) * qty * durasi;
+                sewa += rowSub;
+                const elRowSub = row.querySelector('[data-row-subtotal]');
+                if (elRowSub) {
+                    elRowSub.textContent = durasi > 0 ? '· Subtotal: ' + rp(rowSub) : '';
+                }
                 if (row.dataset.jenis === 'glamping') unitGlamping += qty;
             });
 
@@ -360,7 +333,25 @@
         });
         selesai.addEventListener('change', hitung);
         if (asuransi) asuransi.addEventListener('change', hitung);
-        rows.forEach((row) => row.querySelector('[data-qty]').addEventListener('input', hitung));
+        rows.forEach((row) => {
+            const qtyInput = row.querySelector('[data-qty]');
+            qtyInput.addEventListener('input', hitung);
+            qtyInput.addEventListener('change', () => {
+                const url = row.dataset.updateUrl;
+                const val = parseInt(qtyInput.value, 10);
+                if (!url || !val || val < 1) return;
+                const token = document.querySelector('meta[name="csrf-token"]')?.content || '';
+                fetch(url, {
+                    method: 'PATCH',
+                    headers: {
+                        'Content-Type': 'application/json',
+                        'Accept': 'application/json',
+                        'X-CSRF-TOKEN': token
+                    },
+                    body: JSON.stringify({ jumlah_unit: val })
+                }).catch(() => {});
+            });
+        });
 
         hitung();
     })();

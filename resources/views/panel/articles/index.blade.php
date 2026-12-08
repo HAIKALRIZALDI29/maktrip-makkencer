@@ -38,14 +38,8 @@
                 @forelse($articles as $article)
                 <tr>
                     <td>
-                        @if($article->gambar)
-                            <img src="{{ Storage::url($article->gambar) }}" alt="{{ $article->judul }}"
-                                 style="width:56px; height:40px; object-fit:cover; border:1px solid #D6D5CE; display:block;">
-                        @else
-                            <div style="width:56px; height:40px; background:#EFECE4; border:1px solid #D6D5CE; display:flex; align-items:center; justify-content:center;">
-                                <span class="material-symbols-outlined" style="font-size:18px; color:#D6D5CE;">image</span>
-                            </div>
-                        @endif
+                        <img src="{{ $article->gambar_url }}" alt="{{ $article->judul }}"
+                             style="width:56px; height:40px; {{ $article->gambar ? 'object-fit:cover;' : 'object-fit:contain; padding:5px; background:#EFECE4; opacity:0.55;' }} border:1px solid #D6D5CE; display:block;">
                     </td>
                     <td>
                         <div style="font-weight:600; color:#263322; font-size:13px; margin-bottom:2px;">{{ $article->judul }}</div>

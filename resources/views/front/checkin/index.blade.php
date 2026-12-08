@@ -35,7 +35,7 @@
                 <span class="material-symbols-outlined text-primary text-[20px]">search</span>
                 <h2 class="font-title text-title-lg text-primary font-bold">Verifikasi Booking</h2>
             </div>
-            <form method="POST" action="{{ route('checkin.search') }}" class="p-6 space-y-5">
+            <form method="POST" action="{{ route('checkin.cek.search') }}" class="p-6 space-y-5">
                 @csrf
 
                 @if($errors->any())
@@ -55,7 +55,7 @@
                     <div class="space-y-1">
                         <label for="kode_booking" class="{{ $labelClass }}">Kode Booking</label>
                         <input type="text" id="kode_booking" name="kode_booking"
-                               value="{{ old('kode_booking') }}"
+                               value="{{ old('kode_booking', request('kode_booking')) }}"
                                placeholder="MMK-20261203-AB12"
                                class="{{ $fieldClass }} uppercase" required>
                     </div>

@@ -398,7 +398,7 @@
         <a href="{{ route('panel.items.index') }}"
            class="sidebar-link {{ request()->routeIs('panel.items.*') ? 'active' : '' }}">
             <span class="material-symbols-outlined">inventory_2</span>
-            Kelola Alat &amp; Glamping
+            Kelola Alat
         </a>
 
         <a href="{{ route('panel.articles.index') }}"

@@ -60,7 +60,7 @@ class ArticleController extends Controller
         ]);
 
         if ($request->hasFile('gambar')) {
-            if ($article->gambar) {
+            if ($article->gambar && ! str_starts_with(ltrim($article->gambar, '/'), 'images/')) {
                 Storage::disk('public')->delete($article->gambar);
             }
             $validated['gambar'] = $request->file('gambar')->store('articles', 'public');
@@ -83,7 +83,7 @@ class ArticleController extends Controller
         $judul = $article->judul;
         $id    = $article->id;
 
-        if ($article->gambar) {
+        if ($article->gambar && ! str_starts_with(ltrim($article->gambar, '/'), 'images/')) {
             Storage::disk('public')->delete($article->gambar);
         }
 

@@ -66,7 +66,7 @@ class ItemController extends Controller
         ]);
 
         if ($request->hasFile('gambar')) {
-            if ($item->gambar) {
+            if ($item->gambar && ! str_starts_with(ltrim($item->gambar, '/'), 'images/')) {
                 Storage::disk('public')->delete($item->gambar);
             }
             $validated['gambar'] = $request->file('gambar')->store('items', 'public');
@@ -90,7 +90,7 @@ class ItemController extends Controller
         $nama = $item->nama;
         $id   = $item->id;
 
-        if ($item->gambar) {
+        if ($item->gambar && ! str_starts_with(ltrim($item->gambar, '/'), 'images/')) {
             Storage::disk('public')->delete($item->gambar);
         }
 

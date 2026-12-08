@@ -77,16 +77,10 @@
                     </div>
                     <div class="grid grid-cols-1 lg:grid-cols-12 gap-0">
                         {{-- Image --}}
-                        <div class="lg:col-span-6 relative border-b lg:border-b-0 lg:border-r border-outline-variant overflow-hidden group min-h-[300px]">
-                            @if($featured->gambar)
-                                <img src="{{ asset('storage/'.$featured->gambar) }}"
-                                     alt="{{ $featured->judul }}"
-                                     class="w-full h-full min-h-[300px] object-cover transition-transform duration-700 group-hover:scale-[1.01]">
-                            @else
-                                <div class="w-full h-full min-h-[300px] bg-surface-container flex items-center justify-center">
-                                    <span class="material-symbols-outlined text-[48px] text-outline-variant">article</span>
-                                </div>
-                            @endif
+                        <div class="lg:col-span-6 relative border-b lg:border-b-0 lg:border-r border-[#D6D5CE] overflow-hidden group min-h-[300px] bg-surface-container">
+                            <img src="{{ $featured->gambar_url }}"
+                                 alt="{{ $featured->judul }}"
+                                 class="w-full h-full min-h-[300px] {{ $featured->gambar ? 'object-cover transition-transform duration-700 group-hover:scale-[1.01]' : 'object-contain p-16 opacity-40' }}">
                             <div class="absolute top-4 left-4 bg-primary text-on-primary px-3 py-1.5 font-label text-label-sm uppercase tracking-widest">
                                 Artikel Utama
                             </div>
@@ -130,16 +124,10 @@
                     @endif
                     <article class="flex flex-col group border border-outline-variant bg-surface-container-lowest">
                         {{-- Image --}}
-                        <div class="relative w-full aspect-[16/9] overflow-hidden border-b border-outline-variant">
-                            @if($article->gambar)
-                                <img src="{{ asset('storage/'.$article->gambar) }}"
-                                     alt="{{ $article->judul }}"
-                                     class="w-full h-full object-cover transition-transform duration-500 group-hover:scale-105">
-                            @else
-                                <div class="w-full h-full bg-surface-container flex items-center justify-center">
-                                    <span class="material-symbols-outlined text-[36px] text-outline-variant">article</span>
-                                </div>
-                            @endif
+                        <div class="relative w-full aspect-[16/9] overflow-hidden border-b border-[#D6D5CE] bg-surface-container">
+                            <img src="{{ $article->gambar_url }}"
+                                 alt="{{ $article->judul }}"
+                                 class="w-full h-full {{ $article->gambar ? 'object-cover transition-transform duration-500 group-hover:scale-105' : 'object-contain p-10 opacity-40' }}">
                         </div>
                         {{-- Content --}}
                         <div class="p-6 flex flex-col flex-1">

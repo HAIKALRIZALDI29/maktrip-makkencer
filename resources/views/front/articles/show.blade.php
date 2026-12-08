@@ -45,11 +45,11 @@
 @if($article->gambar)
 <div class="w-full border-b border-outline-variant">
     <div class="max-w-5xl mx-auto px-6 md:px-12 py-8">
-        <div class="relative border border-outline-variant overflow-hidden">
-            <img src="{{ asset('storage/'.$article->gambar) }}"
+        <div class="relative border border-[#D6D5CE] overflow-hidden rounded-none">
+            <img src="{{ $article->gambar_url }}"
                  alt="{{ $article->judul }}"
                  class="w-full max-h-[480px] object-cover">
-            <div class="absolute bottom-4 right-4 bg-surface-container-low/95 px-3 py-1 font-label text-label-sm border border-outline-variant text-secondary uppercase tracking-wider">
+            <div class="absolute bottom-4 right-4 bg-surface-container-low px-3 py-1 font-label text-label-sm border border-[#D6D5CE] text-secondary uppercase tracking-wider">
                 Dokumentasi Lapangan
             </div>
         </div>
@@ -113,15 +113,9 @@
                         @foreach($relatedArticles as $related)
                             <a href="{{ route('articles.show', $related->slug) }}"
                                class="flex gap-4 p-5 hover:bg-surface-container transition-colors group">
-                                @if($related->gambar)
-                                    <img src="{{ asset('storage/'.$related->gambar) }}"
-                                         alt="{{ $related->judul }}"
-                                         class="w-16 h-14 object-cover shrink-0 border border-outline-variant">
-                                @else
-                                    <div class="w-16 h-14 bg-surface-container flex items-center justify-center shrink-0 border border-outline-variant">
-                                        <span class="material-symbols-outlined text-[20px] text-outline-variant">article</span>
-                                    </div>
-                                @endif
+                                <img src="{{ $related->gambar_url }}"
+                                     alt="{{ $related->judul }}"
+                                     class="w-16 h-14 shrink-0 border border-[#D6D5CE] {{ $related->gambar ? 'object-cover' : 'object-contain p-2 bg-surface-container opacity-45' }}">
                                 <div class="flex-1 min-w-0">
                                     <span class="font-label text-label-sm text-secondary uppercase tracking-wider block mb-1">{{ $related->created_at->format('d M Y') }}</span>
                                     <h4 class="font-title text-title-md text-primary leading-snug group-hover:text-primary-container transition-colors line-clamp-2">{{ $related->judul }}</h4>

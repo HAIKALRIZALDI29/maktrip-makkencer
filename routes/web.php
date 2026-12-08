@@ -38,11 +38,15 @@ Route::middleware('auth')->prefix('profile')->name('profile.')->group(function (
     Route::post('/cancellations', [CancellationController::class, 'store'])->name('cancellations.store');
 });
 
-// Booking: keranjang multi-item & checkout
-Route::prefix('booking')->name('booking.')->group(function () {
+// Booking: keranjang multi-item & checkout (wajib login)
+Route::middleware('auth')->prefix('booking')->name('booking.')->group(function () {
     Route::get('/', [BookingController::class, 'index'])->name('index');
-    Route::post('/cart', [BookingController::class, 'addToCart'])->name('cart.add');
+    Route::get('/pesan/{item}', [BookingController::class, 'pesan'])->name('pesan');
+    Route::post('/cart/add', [BookingController::class, 'addToCart'])->name('cart.add');
+    Route::post('/cart', [BookingController::class, 'addToCart'])->name('cart.add.legacy');
+    Route::patch('/cart/{itemId}', [BookingController::class, 'updateCart'])->whereNumber('itemId')->name('cart.update');
     Route::delete('/cart/{itemId}', [BookingController::class, 'removeFromCart'])->whereNumber('itemId')->name('cart.remove');
+    Route::post('/checkout', [BookingController::class, 'store'])->name('checkout');
     Route::post('/', [BookingController::class, 'store'])->name('store');
     Route::get('/sukses', [BookingController::class, 'success'])->name('success');
 });
@@ -50,6 +54,8 @@ Route::prefix('booking')->name('booking.')->group(function () {
 // Cek booking & digital pickup pass
 Route::get('/checkin', [CheckinController::class, 'index'])->name('checkin.index');
 Route::post('/checkin', [CheckinController::class, 'search'])->middleware('throttle:20,1')->name('checkin.search');
+Route::get('/cek-booking', [CheckinController::class, 'index'])->name('checkin.cek');
+Route::post('/cek-booking', [CheckinController::class, 'search'])->middleware('throttle:20,1')->name('checkin.cek.search');
 
 // ─── PANEL ROUTES ─────────────────────────────────────────────────────────────
 require __DIR__.'/panel.php';

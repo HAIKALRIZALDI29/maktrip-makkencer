@@ -18,9 +18,6 @@ use Illuminate\Validation\ValidationException;
 
 class BookingController extends Controller
 {
-    /** Biaya asuransi per unit glamping (Rp). */
-    public const BIAYA_ASURANSI_PER_UNIT = 35000;
-
     /** Kunci session: [item_id => jumlah_unit]. */
     private const CART_KEY = 'booking_cart';
 
@@ -31,9 +28,12 @@ class BookingController extends Controller
     {
         $cart = $this->cart();
 
-        $items = Item::whereIn('id', array_keys($cart))->get()->keyBy('id');
+        $items = Item::where('jenis', 'alat')
+            ->whereIn('id', array_keys($cart))
+            ->get()
+            ->keyBy('id');
 
-        // Buang item yang sudah tidak ada di katalog dari session cart.
+        // Buang item yang sudah tidak ada di katalog alat dari session cart.
         $stale = array_diff(array_keys($cart), $items->keys()->all());
         if ($stale) {
             foreach ($stale as $id) {
@@ -47,16 +47,12 @@ class BookingController extends Controller
             'jumlah' => $jumlah,
         ])->values();
 
-        $punyaGlamping = $rows->contains(fn (array $row) => $row['item']->jenis === 'glamping');
-
-        $katalog = Item::orderBy('jenis')->orderBy('nama')->get();
+        $katalog = Item::where('jenis', 'alat')->orderBy('nama')->get();
 
         return view('front.booking.index', [
-            'rows'          => $rows,
-            'katalog'       => $katalog,
-            'punyaGlamping' => $punyaGlamping,
-            'biayaAsuransi' => self::BIAYA_ASURANSI_PER_UNIT,
-            'user'          => Auth::user(),
+            'rows'    => $rows,
+            'katalog' => $katalog,
+            'user'    => Auth::user(),
         ]);
     }
 
@@ -64,19 +60,20 @@ class BookingController extends Controller
     {
         $data = $request->validate([
             'item_id'     => ['required', 'integer', 'exists:items,id'],
-            'jumlah_unit' => ['required', 'integer', 'min:1', 'max:100'],
+            'jumlah_unit' => ['nullable', 'integer', 'min:1', 'max:100'],
         ], [], [
             'item_id'     => 'item',
             'jumlah_unit' => 'jumlah unit',
         ]);
 
-        $item = Item::findOrFail($data['item_id']);
+        $item = Item::where('jenis', 'alat')->findOrFail($data['item_id']);
         $cart = $this->cart();
 
-        $jumlahBaru = ($cart[$item->id] ?? 0) + $data['jumlah_unit'];
+        $tambah = (int) ($data['jumlah_unit'] ?? 1);
+        $jumlahBaru = ($cart[$item->id] ?? 0) + $tambah;
 
         if ($jumlahBaru > $item->stok_total) {
-            return back()->withErrors([
+            return redirect()->route('booking.index')->withErrors([
                 'jumlah_unit' => "Jumlah {$item->nama} di keranjang tidak boleh melebihi stok total ({$item->stok_total} unit).",
             ]);
         }
@@ -85,6 +82,74 @@ class BookingController extends Controller
         session([self::CART_KEY => $cart]);
 
         return redirect()->route('booking.index')->with('success', "{$item->nama} ditambahkan ke keranjang.");
+    }
+
+    public function pesan(Item $item)
+    {
+        if ($item->jenis !== 'alat') {
+            abort(404);
+        }
+
+        if ($item->stok_total < 1) {
+            return redirect()->route('booking.index')->withErrors([
+                'cart' => "Stok {$item->nama} saat ini habis.",
+            ]);
+        }
+
+        $cart = $this->cart();
+        $jumlahBaru = ($cart[$item->id] ?? 0) + 1;
+
+        if ($jumlahBaru > $item->stok_total) {
+            return redirect()->route('booking.index')->withErrors([
+                'jumlah_unit' => "Jumlah {$item->nama} di keranjang tidak boleh melebihi stok total ({$item->stok_total} unit).",
+            ]);
+        }
+
+        $cart[$item->id] = $jumlahBaru;
+        session([self::CART_KEY => $cart]);
+
+        return redirect()->route('booking.index')->with('success', "{$item->nama} ditambahkan ke keranjang.");
+    }
+
+    public function updateCart(Request $request, int $itemId)
+    {
+        $cart = $this->cart();
+        if (! array_key_exists($itemId, $cart)) {
+            if ($request->expectsJson()) {
+                return response()->json(['message' => 'Item tidak ada di keranjang.'], 404);
+            }
+
+            return redirect()->route('booking.index')->withErrors([
+                'cart' => 'Item tidak ditemukan di keranjang.',
+            ]);
+        }
+
+        $data = $request->validate([
+            'jumlah_unit' => ['required', 'integer', 'min:1', 'max:100'],
+        ], [], [
+            'jumlah_unit' => 'jumlah unit',
+        ]);
+
+        $item = Item::where('jenis', 'alat')->findOrFail($itemId);
+        $jumlah = (int) $data['jumlah_unit'];
+
+        if ($jumlah > $item->stok_total) {
+            $msg = "Jumlah {$item->nama} tidak boleh melebihi stok total ({$item->stok_total} unit).";
+            if ($request->expectsJson()) {
+                return response()->json(['message' => $msg], 422);
+            }
+
+            return redirect()->route('booking.index')->withErrors(["items.{$itemId}" => $msg]);
+        }
+
+        $cart[$itemId] = $jumlah;
+        session([self::CART_KEY => $cart]);
+
+        if ($request->expectsJson()) {
+            return response()->json(['ok' => true, 'jumlah_unit' => $jumlah]);
+        }
+
+        return redirect()->route('booking.index')->with('success', "Jumlah {$item->nama} diperbarui menjadi {$jumlah} unit.");
     }
 
     public function removeFromCart(int $itemId)
@@ -102,7 +167,7 @@ class BookingController extends Controller
 
         if (empty($cart)) {
             return redirect()->route('booking.index')
-                ->withErrors(['cart' => 'Keranjang masih kosong. Tambahkan minimal satu item terlebih dahulu.']);
+                ->withErrors(['cart' => 'Keranjang masih kosong. Tambahkan minimal satu alat terlebih dahulu.']);
         }
 
         $validated = $request->validate([
@@ -114,7 +179,6 @@ class BookingController extends Controller
             'email_pemesan'     => ['required', 'email', 'max:255'],
             'telepon_pemesan'   => ['required', 'string', 'max:20'],
             'metode_pembayaran' => ['required', Rule::in(['sandbox_va', 'sandbox_ewallet'])],
-            'pakai_asuransi'    => ['nullable', 'boolean'],
         ], [], [
             'tanggal_mulai'     => 'tanggal mulai',
             'tanggal_selesai'   => 'tanggal selesai',
@@ -137,9 +201,10 @@ class BookingController extends Controller
         // Rentang inklusif (hari mulai & hari selesai sama-sama dihitung), sejalan dengan Item::stokTersedia().
         $durasi = (int) $mulai->diffInDays($selesai) + 1;
 
-        $booking = DB::transaction(function () use ($jumlahPerItem, $validated, $request, $mulai, $selesai, $durasi) {
+        $booking = DB::transaction(function () use ($jumlahPerItem, $validated, $mulai, $selesai, $durasi) {
             // Kunci baris item agar dua checkout bersamaan tidak sama-sama lolos cek stok.
-            $items = Item::whereIn('id', array_keys($jumlahPerItem))
+            $items = Item::where('jenis', 'alat')
+                ->whereIn('id', array_keys($jumlahPerItem))
                 ->orderBy('id')
                 ->lockForUpdate()
                 ->get()
@@ -150,7 +215,7 @@ class BookingController extends Controller
                 $item = $items->get($itemId);
 
                 if (! $item) {
-                    $errors["items.$itemId"] = 'Item sudah tidak tersedia di katalog.';
+                    $errors["items.$itemId"] = 'Alat sudah tidak tersedia di katalog.';
                     continue;
                 }
 
@@ -165,19 +230,11 @@ class BookingController extends Controller
                 throw ValidationException::withMessages($errors);
             }
 
-            // Asuransi hanya berlaku jika ada item glamping di keranjang.
-            $unitGlamping = 0;
-            $totalSewa    = 0;
+            $totalSewa = 0;
             foreach ($jumlahPerItem as $itemId => $jumlah) {
                 $item = $items[$itemId];
                 $totalSewa += $item->tarif_harian * $jumlah * $durasi;
-                if ($item->jenis === 'glamping') {
-                    $unitGlamping += $jumlah;
-                }
             }
-
-            $pakaiAsuransi = $unitGlamping > 0 && $request->boolean('pakai_asuransi');
-            $biayaAsuransi = $pakaiAsuransi ? $unitGlamping * self::BIAYA_ASURANSI_PER_UNIT : 0;
 
             $booking = Booking::create([
                 'kode_booking'      => $this->generateKode(),
@@ -188,9 +245,9 @@ class BookingController extends Controller
                 'tanggal_mulai'     => $mulai->toDateString(),
                 'tanggal_selesai'   => $selesai->toDateString(),
                 'durasi_hari'       => $durasi,
-                'pakai_asuransi'    => $pakaiAsuransi,
-                'biaya_asuransi'    => $biayaAsuransi,
-                'total_harga'       => $totalSewa + $biayaAsuransi,
+                'pakai_asuransi'    => false,
+                'biaya_asuransi'    => 0,
+                'total_harga'       => $totalSewa,
                 'metode_pembayaran' => $validated['metode_pembayaran'],
                 'status'            => 'confirmed',
             ]);

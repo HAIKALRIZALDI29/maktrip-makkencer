@@ -53,16 +53,12 @@
 
         {{-- Right: Hero Visual --}}
         <div class="lg:col-span-6 flex flex-col">
-            <div class="relative w-full border border-outline-variant bg-surface overflow-hidden">
-                <div class="w-full h-[380px] lg:h-[480px] bg-surface-container flex items-center justify-center">
-                    <div class="text-center space-y-4 p-8">
-                        <img src="{{ asset('images/maktrip-logo.png') }}" alt="Maktrip" class="h-20 w-auto mx-auto object-contain opacity-30">
-                        <p class="font-label text-label-md uppercase tracking-widest text-on-surface-variant">Hero Image — Field Documentation</p>
-                        <p class="font-label text-label-sm text-outline uppercase tracking-widest">Lokasi Uji: Puncak Prau, 2.565 mdpl</p>
-                    </div>
-                </div>
-                <div class="absolute top-4 left-4 bg-surface-container-low/95 px-3 py-1.5 border border-outline-variant flex items-center gap-2">
-                    <img src="{{ asset('images/maktrip-logo.png') }}" alt="" class="w-4 h-4 object-contain">
+            <div class="relative w-full border border-[#D6D5CE] bg-surface overflow-hidden rounded-none">
+                <img src="{{ asset('images/puncak-prau.jpg') }}"
+                     alt="Pemandangan Puncak Prau — Maktrip MakKencer"
+                     class="w-full h-[380px] lg:h-[480px] object-cover block rounded-none">
+                <div class="absolute top-4 left-4 bg-surface-container-low px-3 py-1.5 border border-[#D6D5CE] flex items-center gap-2 rounded-none">
+                    <img src="{{ asset('images/maktrip-logo.png') }}" alt="Logo Maktrip" class="w-4 h-4 object-contain">
                     <span class="font-label text-label-sm tracking-widest uppercase text-primary font-bold">Field Specimen 01</span>
                 </div>
             </div>
@@ -108,17 +104,11 @@
         @else
             <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-8">
                 @foreach($latestItems as $item)
-                    <article class="flex flex-col group">
-                        <div class="w-full aspect-[4/3] border border-outline-variant bg-surface-container-high relative overflow-hidden mb-4">
-                            @if($item->gambar)
-                                <img src="{{ asset('storage/'.$item->gambar) }}"
-                                     alt="{{ $item->nama }}"
-                                     class="w-full h-full object-cover transition-transform duration-500 group-hover:scale-105">
-                            @else
-                                <div class="w-full h-full flex items-center justify-center bg-surface-container">
-                                    <span class="material-symbols-outlined text-[40px] text-outline-variant">photo_camera</span>
-                                </div>
-                            @endif
+                    <article class="flex flex-col group border border-[#D6D5CE] bg-surface-container-lowest rounded-none">
+                        <div class="w-full aspect-[4/3] border-b border-[#D6D5CE] bg-surface-container-high relative overflow-hidden">
+                            <img src="{{ $item->gambar_url }}"
+                                 alt="{{ $item->nama }}"
+                                 class="w-full h-full {{ $item->gambar ? 'object-cover transition-transform duration-500 group-hover:scale-105' : 'object-contain p-8 bg-surface-container opacity-40' }}">
                             <span class="absolute top-2 right-2 bg-surface px-2 py-0.5 border border-outline-variant font-label text-label-sm text-primary uppercase font-bold">
                                 Stok: {{ $item->stok_total }} unit
                             </span>
@@ -126,18 +116,35 @@
                                 {{ $item->jenis === 'glamping' ? 'Glamping' : 'Alat Gunung' }}
                             </span>
                         </div>
-                        <div class="flex flex-col flex-1">
+                        <div class="p-4 flex flex-col flex-1">
                             <div class="font-label text-label-sm text-secondary uppercase tracking-wider mb-1">{{ $item->kategori }}</div>
                             <h3 class="font-headline text-title-lg text-primary mb-1">{{ $item->nama }}</h3>
                             @if($item->deskripsi)
                                 <p class="font-body text-body-md text-on-surface-variant mb-3 line-clamp-2">{{ Str::limit($item->deskripsi, 60) }}</p>
                             @endif
-                            <div class="mt-auto pt-3 border-t border-outline-variant flex items-baseline justify-between">
+                            <div class="mt-auto pt-3 border-t border-outline-variant flex items-baseline justify-between mb-3">
                                 <span class="font-headline text-headline-sm text-primary-container font-semibold text-glow-sm">
                                     Rp {{ number_format($item->tarif_harian, 0, ',', '.') }}
                                 </span>
                                 <span class="font-label text-label-sm uppercase tracking-wider text-on-surface-variant">/ hari</span>
                             </div>
+                            @if($item->stok_total > 0)
+                                <form method="POST" action="{{ route('booking.cart.add') }}">
+                                    @csrf
+                                    <input type="hidden" name="item_id" value="{{ $item->id }}">
+                                    <input type="hidden" name="jumlah_unit" value="1">
+                                    <button type="submit"
+                                            class="w-full py-2.5 bg-primary-container text-on-primary font-label text-label-sm uppercase tracking-widest font-bold hover:bg-primary transition-colors rounded-none flex items-center justify-center gap-1.5">
+                                        <span class="material-symbols-outlined text-[16px]">add_shopping_cart</span>
+                                        Pesan Alat
+                                    </button>
+                                </form>
+                            @else
+                                <button disabled
+                                        class="w-full py-2.5 bg-surface-container border border-outline-variant font-label text-label-sm uppercase tracking-widest text-on-surface-variant cursor-not-allowed rounded-none">
+                                    Stok Habis
+                                </button>
+                            @endif
                         </div>
                     </article>
                 @endforeach
@@ -248,15 +255,23 @@
             @endforeach
         </div>
 
-        {{-- CTA Tahap 2 --}}
-        <div class="mt-8 p-6 border border-dashed border-primary-container bg-surface-container-lowest flex flex-col md:flex-row items-start md:items-center justify-between gap-4">
+        {{-- CTA Reservasi Online --}}
+        <div class="mt-8 p-6 border border-primary-container bg-surface-container-lowest flex flex-col md:flex-row items-start md:items-center justify-between gap-4 rounded-none">
             <div>
-                <span class="font-label text-label-sm uppercase tracking-widest text-primary font-bold block mb-1">Reservasi Online</span>
-                <p class="font-body text-body-md text-on-surface-variant">Form checkout reservasi akan tersedia di Tahap 2. Saat ini, hubungi kami melalui WhatsApp.</p>
+                <span class="font-label text-label-sm uppercase tracking-widest text-primary font-bold block mb-1">Reservasi Online Siap Pakai</span>
+                <p class="font-body text-body-md text-on-surface-variant">Pilih peralatan dan jadwal ekspedisi Anda langsung melalui formulir reservasi dengan validasi stok real-time.</p>
             </div>
-            <button disabled class="bg-surface-container text-on-surface-variant px-6 py-3 font-label text-label-md uppercase tracking-wider border border-outline-variant cursor-not-allowed">
-                Mulai Reservasi (Segera Hadir)
-            </button>
+            <div class="flex flex-wrap items-center gap-3">
+                <a href="{{ route('booking.index') }}"
+                   class="bg-primary-container text-on-primary px-6 py-3 font-label text-label-md uppercase tracking-wider font-semibold hover:bg-primary transition-colors rounded-none inline-flex items-center gap-2">
+                    <span class="material-symbols-outlined text-[16px]">edit_calendar</span>
+                    Mulai Reservasi
+                </a>
+                <a href="{{ route('checkin.cek') }}"
+                   class="border border-primary-container text-primary-container px-5 py-3 font-label text-label-md uppercase tracking-wider font-semibold hover:bg-surface-container transition-colors rounded-none">
+                    Cek Booking
+                </a>
+            </div>
         </div>
     </div>
 </section>
@@ -300,11 +315,25 @@
             </div>
 
             <div class="lg:col-span-7">
-                <div class="border border-outline-variant bg-surface-container-high h-72 lg:h-full min-h-[280px] flex items-center justify-center">
-                    <div class="text-center space-y-3">
-                        <span class="material-symbols-outlined text-[48px] text-outline-variant">map</span>
-                        <p class="font-label text-label-md uppercase tracking-widest text-on-surface-variant">Peta Lokasi</p>
-                        <p class="font-label text-label-sm text-outline">Google Maps Embed — Tersedia Tahap 2</p>
+                <div class="border border-[#D6D5CE] bg-surface-container-lowest rounded-none overflow-hidden">
+                    <iframe
+                        title="Peta Lokasi Basecamp Pendakian Gunung Prau"
+                        src="https://www.openstreetmap.org/export/embed.html?bbox=109.9018%2C-7.2265%2C109.9418%2C-7.1865&amp;layer=mapnik&amp;marker=-7.2065%2C109.9218"
+                        class="w-full h-72 lg:h-[340px] block rounded-none"
+                        style="border: 0;"
+                        loading="lazy"
+                        referrerpolicy="no-referrer-when-downgrade">
+                    </iframe>
+                    <div class="px-4 py-2.5 bg-surface-container-low border-t border-[#D6D5CE] flex flex-wrap items-center justify-between gap-2">
+                        <span class="font-label text-label-sm uppercase tracking-wider text-secondary">
+                            Basecamp Pendakian Prau &bull; Koordinat: -7.2065, 109.9218
+                        </span>
+                        <a href="https://www.openstreetmap.org/?mlat=-7.2065&amp;mlon=109.9218#map=14/-7.2065/109.9218"
+                           target="_blank"
+                           rel="noopener noreferrer"
+                           class="font-label text-label-sm uppercase tracking-wider text-primary font-semibold underline underline-offset-4 hover:text-primary-container">
+                            Buka Peta Penuh &rarr;
+                        </a>
                     </div>
                 </div>
             </div>

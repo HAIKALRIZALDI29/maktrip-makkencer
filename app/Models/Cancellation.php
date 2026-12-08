@@ -16,6 +16,13 @@ class Cancellation extends Model
         'diproses_oleh',
     ];
 
+    protected function casts(): array
+    {
+        return [
+            'nominal_refund' => 'integer',
+        ];
+    }
+
     public function booking(): BelongsTo
     {
         return $this->belongsTo(Booking::class);

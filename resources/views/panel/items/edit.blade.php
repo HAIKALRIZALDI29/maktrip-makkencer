@@ -63,13 +63,13 @@
             <div class="panel-card">
                 <div style="font-size:11px; font-weight:600; letter-spacing:0.08em; text-transform:uppercase; color:#6D7F63; margin-bottom:16px; padding-bottom:12px; border-bottom:1px solid #D6D5CE;">Gambar Item</div>
 
-                @if($item->gambar)
                 <div style="margin-bottom:14px;">
-                    <div style="font-size:11px; color:#6D7F63; margin-bottom:6px; text-transform:uppercase; letter-spacing:0.06em;">Gambar Saat Ini</div>
-                    <img src="{{ Storage::url($item->gambar) }}" alt="{{ $item->nama }}"
-                         style="height:80px; width:auto; object-fit:cover; border:1px solid #D6D5CE; display:block;">
+                    <div style="font-size:11px; color:#6D7F63; margin-bottom:6px; text-transform:uppercase; letter-spacing:0.06em;">
+                        {{ $item->gambar ? 'Gambar Saat Ini' : 'Placeholder Default' }}
+                    </div>
+                    <img src="{{ $item->gambar_url }}" alt="{{ $item->nama }}"
+                         style="height:80px; width:auto; {{ $item->gambar ? 'object-fit:cover;' : 'object-fit:contain; padding:10px; background:#EFECE4; opacity:0.6;' }} border:1px solid #D6D5CE; display:block;">
                 </div>
-                @endif
 
                 <label class="form-label" for="gambar">Ganti Gambar (opsional, JPG/PNG, maks. 2MB)</label>
                 <input type="file" id="gambar" name="gambar" accept="image/*"
@@ -103,21 +103,25 @@
                 <a href="{{ route('panel.items.index') }}" class="btn-secondary" style="width:100%; justify-content:center; padding:12px; margin-top:10px;">
                     Batal
                 </a>
-
-                <div style="margin-top:16px; padding-top:16px; border-top:1px solid #D6D5CE;">
-                    <form method="POST" action="{{ route('panel.items.destroy', $item) }}"
-                          onsubmit="return confirm('Hapus item ini secara permanen?')">
-                        @csrf @method('DELETE')
-                        <button type="submit" class="btn-danger" style="width:100%; justify-content:center; padding:10px;">
-                            <span class="material-symbols-outlined" style="font-size:14px;">delete_forever</span>
-                            Hapus Item Ini
-                        </button>
-                    </form>
-                </div>
             </div>
         </div>
 
     </div>
 </form>
+
+<div class="panel-card" style="margin-top:24px; border-color:#ba1a1a; background:#FAF9F4; display:flex; align-items:center; justify-content:space-between; gap:16px; flex-wrap:wrap;">
+    <div>
+        <div style="font-size:11px; font-weight:700; letter-spacing:0.08em; text-transform:uppercase; color:#93000a; margin-bottom:4px;">Hapus Item</div>
+        <div style="font-size:13px; color:#5A6356;">Menghapus <strong>{{ $item->nama }}</strong> secara permanen dari inventaris.</div>
+    </div>
+    <form method="POST" action="{{ route('panel.items.destroy', $item) }}"
+          onsubmit="return confirm('Hapus item ini secara permanen?')">
+        @csrf @method('DELETE')
+        <button type="submit" class="btn-danger">
+            <span class="material-symbols-outlined" style="font-size:14px;">delete_forever</span>
+            Hapus Item Ini
+        </button>
+    </form>
+</div>
 
 @endsection

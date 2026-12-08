@@ -167,7 +167,8 @@
             </a>
 
             {{-- Desktop Nav --}}
-            <nav class="hidden md:flex items-center gap-6 lg:gap-8">
+            @php $cartCount = array_sum(array_map('intval', session('booking_cart', []))); @endphp
+            <nav class="hidden md:flex items-center gap-6 lg:gap-7">
                 <a href="{{ route('home') }}"
                    class="font-label text-label-md uppercase tracking-wider transition-colors {{ request()->routeIs('home') ? 'text-primary font-bold border-b-2 border-primary-container pb-0.5' : 'text-secondary hover:text-primary' }}">
                     Beranda
@@ -175,6 +176,17 @@
                 <a href="{{ route('catalog.index') }}"
                    class="font-label text-label-md uppercase tracking-wider transition-colors {{ request()->routeIs('catalog.*') ? 'text-primary font-bold border-b-2 border-primary-container pb-0.5' : 'text-secondary hover:text-primary' }}">
                     Alat &amp; Paket
+                </a>
+                <a href="{{ route('booking.index') }}"
+                   class="font-label text-label-md uppercase tracking-wider transition-colors inline-flex items-center gap-1.5 {{ request()->routeIs('booking.*') ? 'text-primary font-bold border-b-2 border-primary-container pb-0.5' : 'text-secondary hover:text-primary' }}">
+                    Pesan Alat
+                    @if($cartCount > 0)
+                        <span class="px-1.5 py-0.5 bg-primary-container text-on-primary text-[10px] font-bold leading-none">{{ $cartCount }}</span>
+                    @endif
+                </a>
+                <a href="{{ route('checkin.cek') }}"
+                   class="font-label text-label-md uppercase tracking-wider transition-colors {{ request()->routeIs('checkin.*') ? 'text-primary font-bold border-b-2 border-primary-container pb-0.5' : 'text-secondary hover:text-primary' }}">
+                    Cek Booking
                 </a>
                 <a href="{{ route('articles.index') }}"
                    class="font-label text-label-md uppercase tracking-wider transition-colors {{ request()->routeIs('articles.*') ? 'text-primary font-bold border-b-2 border-primary-container pb-0.5' : 'text-secondary hover:text-primary' }}">
@@ -239,6 +251,15 @@
                 </a>
                 <a href="{{ route('catalog.index') }}" class="px-6 py-3.5 font-label text-label-md uppercase tracking-wider text-primary {{ request()->routeIs('catalog.*') ? 'font-bold bg-surface-container' : '' }}">
                     Alat &amp; Paket
+                </a>
+                <a href="{{ route('booking.index') }}" class="px-6 py-3.5 font-label text-label-md uppercase tracking-wider text-primary flex items-center justify-between {{ request()->routeIs('booking.*') ? 'font-bold bg-surface-container' : '' }}">
+                    <span>Pesan Alat</span>
+                    @if($cartCount > 0)
+                        <span class="px-2 py-0.5 bg-primary-container text-on-primary text-[10px] font-bold">{{ $cartCount }}</span>
+                    @endif
+                </a>
+                <a href="{{ route('checkin.cek') }}" class="px-6 py-3.5 font-label text-label-md uppercase tracking-wider text-primary {{ request()->routeIs('checkin.*') ? 'font-bold bg-surface-container' : '' }}">
+                    Cek Booking
                 </a>
                 <a href="{{ route('articles.index') }}" class="px-6 py-3.5 font-label text-label-md uppercase tracking-wider text-primary {{ request()->routeIs('articles.*') ? 'font-bold bg-surface-container' : '' }}">
                     Jurnal &amp; Panduan
@@ -313,6 +334,8 @@
                     <ul class="space-y-3">
                         <li><a href="{{ route('home') }}" class="font-body text-body-md text-inverse-on-surface/70 hover:text-inverse-on-surface transition-colors">Beranda</a></li>
                         <li><a href="{{ route('catalog.index') }}" class="font-body text-body-md text-inverse-on-surface/70 hover:text-inverse-on-surface transition-colors">Katalog Alat</a></li>
+                        <li><a href="{{ route('booking.index') }}" class="font-body text-body-md text-inverse-on-surface/70 hover:text-inverse-on-surface transition-colors">Pesan Alat</a></li>
+                        <li><a href="{{ route('checkin.cek') }}" class="font-body text-body-md text-inverse-on-surface/70 hover:text-inverse-on-surface transition-colors">Cek Booking</a></li>
                         <li><a href="{{ route('articles.index') }}" class="font-body text-body-md text-inverse-on-surface/70 hover:text-inverse-on-surface transition-colors">Jurnal &amp; Panduan</a></li>
                     </ul>
                 </div>

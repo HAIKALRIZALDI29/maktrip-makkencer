@@ -30,7 +30,10 @@ class Booking extends Model
         return [
             'tanggal_mulai' => 'date',
             'tanggal_selesai' => 'date',
+            'durasi_hari' => 'integer',
             'pakai_asuransi' => 'boolean',
+            'biaya_asuransi' => 'integer',
+            'total_harga' => 'integer',
         ];
     }
 

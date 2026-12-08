@@ -12,11 +12,7 @@ class CatalogController extends Controller
 {
     public function index(Request $request)
     {
-        $query = Item::query();
-
-        if ($request->filled('jenis')) {
-            $query->where('jenis', $request->jenis);
-        }
+        $query = Item::where('jenis', 'alat');
 
         if ($request->filled('kategori')) {
             $query->where('kategori', $request->kategori);
@@ -24,7 +20,10 @@ class CatalogController extends Controller
 
         $items = $query->latest()->paginate(12)->withQueryString();
 
-        $kategoriList = Item::select('kategori')->distinct()->pluck('kategori');
+        $kategoriList = Item::where('jenis', 'alat')
+            ->select('kategori')
+            ->distinct()
+            ->pluck('kategori');
 
         return view('front.catalog.index', compact('items', 'kategoriList'));
     }

@@ -18,14 +18,37 @@ class Item extends Model
         'gambar',
     ];
 
+    protected function casts(): array
+    {
+        return [
+            'stok_total' => 'integer',
+            'tarif_harian' => 'integer',
+        ];
+    }
+
     public function bookingItems(): HasMany
     {
         return $this->hasMany(BookingItem::class);
     }
 
+    public function getGambarUrlAttribute(): string
+    {
+        if (! $this->gambar) {
+            return asset('images/maktrip-logo.png');
+        }
+
+        $path = ltrim($this->gambar, '/');
+
+        if (str_starts_with($path, 'images/')) {
+            return asset($path);
+        }
+
+        return asset('storage/' . $path);
+    }
+
     public function stokTersedia(string $tanggalMulai, string $tanggalSelesai): int
     {
-        $terpakai = $this->bookingItems()
+        $terpakai = (int) $this->bookingItems()
             ->whereHas('booking', function ($query) use ($tanggalMulai, $tanggalSelesai) {
                 $query->where('status', 'confirmed')
                     ->whereDate('tanggal_mulai', '<=', $tanggalSelesai)

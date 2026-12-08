@@ -19,13 +19,13 @@
                 Simpan kode ini. Untuk menampilkan Digital Pickup Pass di Pos Basecamp, masukkan kode booking beserta email atau nomor telepon yang Anda gunakan saat reservasi.
             </p>
             <div class="pt-2 flex flex-wrap items-center justify-center gap-4">
-                <a href="{{ route('checkin.index') }}"
-                   class="inline-flex items-center justify-center bg-primary-container text-on-primary px-6 py-3 font-label text-label-md font-semibold uppercase tracking-widest hover:bg-primary transition-colors">
-                    Cek Booking
+                <a href="{{ route('checkin.cek', ['kode_booking' => $booking->kode_booking]) }}"
+                   class="inline-flex items-center justify-center bg-primary-container text-on-primary px-6 py-3 font-label text-label-md font-semibold uppercase tracking-widest hover:bg-primary transition-colors rounded-none">
+                    Cek Booking &amp; Kartu QR
                 </a>
                 @auth
                     <a href="{{ route('profile.index') }}#manifest"
-                       class="inline-flex items-center justify-center border border-primary-container text-primary-container px-6 py-3 font-label text-label-md font-semibold uppercase tracking-widest hover:bg-surface-container transition-colors">
+                       class="inline-flex items-center justify-center border border-primary-container text-primary-container px-6 py-3 font-label text-label-md font-semibold uppercase tracking-widest hover:bg-surface-container transition-colors rounded-none">
                         Riwayat Sewa
                     </a>
                 @endauth

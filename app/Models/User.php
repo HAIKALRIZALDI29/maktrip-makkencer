@@ -47,6 +47,11 @@ class User extends Authenticatable
         return $this->hasMany(StaffLog::class);
     }
 
+    public function processedCancellations(): HasMany
+    {
+        return $this->hasMany(Cancellation::class, 'diproses_oleh');
+    }
+
     public function isAdmin(): bool
     {
         return $this->role === 'admin';

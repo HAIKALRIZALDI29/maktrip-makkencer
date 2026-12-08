@@ -12,7 +12,7 @@ class HomeController extends Controller
 {
     public function index()
     {
-        $latestItems = Item::latest()->take(4)->get();
+        $latestItems = Item::where('jenis', 'alat')->latest()->take(4)->get();
 
         return view('front.home', [
             'latestItems' => $latestItems,
@@ -58,7 +58,7 @@ class HomeController extends Controller
         // c) Pemakaian stok hari ini per kategori: unit terpakai (booking confirmed aktif hari ini) / stok_total.
         $hariIni = now()->toDateString();
 
-        $perKategori = Item::all()->groupBy('kategori')->map(function ($items) use ($hariIni) {
+        $perKategori = Item::where('jenis', 'alat')->get()->groupBy('kategori')->map(function ($items) use ($hariIni) {
             $total    = (int) $items->sum('stok_total');
             $terpakai = (int) $items->sum(
                 fn (Item $item) => $item->stok_total - $item->stokTersedia($hariIni, $hariIni)

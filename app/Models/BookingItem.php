@@ -18,6 +18,16 @@ class BookingItem extends Model
         'catatan_kondisi',
     ];
 
+    protected function casts(): array
+    {
+        return [
+            'jumlah_unit' => 'integer',
+            'harga_satuan' => 'integer',
+            'subtotal' => 'integer',
+            'biaya_penggantian' => 'integer',
+        ];
+    }
+
     public function booking(): BelongsTo
     {
         return $this->belongsTo(Booking::class);

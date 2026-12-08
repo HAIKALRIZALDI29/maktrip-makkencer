@@ -19,4 +19,19 @@ class Article extends Model
     {
         return $this->belongsTo(User::class, 'user_id');
     }
+
+    public function getGambarUrlAttribute(): string
+    {
+        if (! $this->gambar) {
+            return asset('images/maktrip-logo.png');
+        }
+
+        $path = ltrim($this->gambar, '/');
+
+        if (str_starts_with($path, 'images/')) {
+            return asset($path);
+        }
+
+        return asset('storage/' . $path);
+    }
 }
