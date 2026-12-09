@@ -117,6 +117,11 @@ class BookingController extends Controller
                 ->with('error', 'Hanya transaksi berstatus confirmed yang dapat ditandai selesai.');
         }
 
+        if ($booking->cancellation()->where('status', 'pending')->exists()) {
+            return redirect()->route('panel.bookings.show', $booking)
+                ->with('error', 'Booking ini masih punya pengajuan pembatalan yang menunggu keputusan. Proses pembatalannya dulu.');
+        }
+
         $belumDicek = $booking->items()->where('kondisi_kembali', 'belum_dicek')->count();
 
         if ($belumDicek > 0) {

@@ -85,12 +85,17 @@ class ItemController extends Controller
 
     public function destroy(Item $item)
     {
-        $nama = $item->nama;
-        $id   = $item->id;
+        if ($item->bookingItems()->exists()) {
+            return redirect()->route('panel.items.index')
+                ->with('error', "Item \"{$item->nama}\" tidak dapat dihapus karena sudah pernah dipakai di booking. Atur stok menjadi 0 jika tidak ingin disewakan lagi.");
+        }
 
-        $this->hapusGambar($item->gambar);
+        $nama   = $item->nama;
+        $id     = $item->id;
+        $gambar = $item->gambar;
 
         $item->delete();
+        $this->hapusGambar($gambar); // hapus file hanya setelah data berhasil terhapus
 
         StaffLog::record('hapus_item', "Menghapus item: {$nama} (ID: {$id})");
 

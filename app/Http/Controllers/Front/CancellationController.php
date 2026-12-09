@@ -33,6 +33,13 @@ class CancellationController extends Controller
                 'cancellation'
             );
         }
+        
+        if ($booking->tanggal_mulai->lt(today())) {
+            return back()->withInput()->withErrors(
+                ['booking_id' => 'Pembatalan hanya dapat diajukan sebelum masa sewa dimulai.'],
+                'cancellation'
+            );
+        }
 
         if ($booking->cancellation()->exists()) {
             return back()->withInput()->withErrors(

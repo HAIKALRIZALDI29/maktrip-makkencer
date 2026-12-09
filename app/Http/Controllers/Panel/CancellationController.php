@@ -51,19 +51,22 @@ class CancellationController extends Controller
 
     public function approve(Request $request, Cancellation $cancellation)
     {
+        $maxRefund = (int) ($cancellation->booking?->total_harga ?? 0);
+
         $validated = $request->validate([
-            'nominal_refund' => 'required|integer|min:0',
-            'catatan_admin' => 'nullable|string|max:1000',
+            'nominal_refund' => ['required', 'integer', 'min:0', "max:{$maxRefund}"],
+            'catatan_admin'  => 'nullable|string|max:1000',
         ], [
             'nominal_refund.required' => 'Nominal refund wajib diisi.',
-            'nominal_refund.integer' => 'Nominal refund harus berupa angka bulat.',
-            'nominal_refund.min' => 'Nominal refund tidak boleh kurang dari 0.',
+            'nominal_refund.integer'  => 'Nominal refund harus berupa angka bulat.',
+            'nominal_refund.min'      => 'Nominal refund tidak boleh kurang dari 0.',
+            'nominal_refund.max'      => 'Nominal refund tidak boleh melebihi total booking (Rp '.number_format($maxRefund, 0, ',', '.').').',
         ]);
 
         $processed = DB::transaction(function () use ($cancellation, $validated) {
             $locked = Cancellation::with('booking')->lockForUpdate()->findOrFail($cancellation->id);
 
-            if ($locked->status !== 'pending') {
+            if ($locked->status !== 'pending' || $locked->booking?->status !== 'confirmed') {
                 return false;
             }
 
@@ -97,7 +100,7 @@ class CancellationController extends Controller
 
         if (! $processed) {
             return redirect()->route('panel.cancellations.index')
-                ->with('error', 'Pengajuan pembatalan ini sudah diproses sebelumnya.');
+                ->with('error', 'Pengajuan sudah diproses atau booking sudah tidak berstatus confirmed.');
         }
 
         return redirect()->route('panel.cancellations.index')
@@ -113,7 +116,7 @@ class CancellationController extends Controller
         $processed = DB::transaction(function () use ($cancellation, $validated) {
             $locked = Cancellation::with('booking')->lockForUpdate()->findOrFail($cancellation->id);
 
-            if ($locked->status !== 'pending') {
+            if ($locked->status !== 'pending' || $locked->booking?->status !== 'confirmed') {
                 return false;
             }
 
@@ -139,7 +142,7 @@ class CancellationController extends Controller
 
         if (! $processed) {
             return redirect()->route('panel.cancellations.index')
-                ->with('error', 'Pengajuan pembatalan ini sudah diproses sebelumnya.');
+                ->with('error', 'Pengajuan sudah diproses atau booking sudah tidak berstatus confirmed.');
         }
 
         return redirect()->route('panel.cancellations.index')
