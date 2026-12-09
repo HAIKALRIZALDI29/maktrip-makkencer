@@ -171,7 +171,7 @@
             <h2 class="font-headline text-headline-md text-primary">Ketentuan &amp; Klausul Perlindungan</h2>
         </div>
 
-        <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+        <div class="grid grid-cols-1 lg:grid-cols-1 gap-6">
 
             {{-- Ketentuan Ganti Rugi --}}
             <div class="border border-outline-variant bg-surface-container-lowest p-8 space-y-5">
@@ -189,38 +189,6 @@
                         ];
                     @endphp
                     @foreach($ketentuanGantiRugi as $item)
-                        <li class="flex items-start gap-3">
-                            <span class="material-symbols-outlined text-[18px] text-primary mt-0.5 shrink-0">{{ $item['icon'] }}</span>
-                            <div>
-                                <span class="font-label text-label-md uppercase tracking-wider text-primary font-bold block mb-0.5">{{ $item['title'] }}</span>
-                                <span class="font-body text-body-md text-on-surface-variant leading-relaxed">{{ $item['desc'] }}</span>
-                            </div>
-                        </li>
-                    @endforeach
-                </ul>
-            </div>
-
-            {{-- Ketentuan Asuransi Glamping --}}
-            <div class="border border-outline-variant bg-surface-container-lowest p-8 space-y-5">
-                <div class="flex items-center gap-3 pb-4 border-b border-outline-variant">
-                    <span class="material-symbols-outlined text-[22px] text-primary">verified_user</span>
-                    <h3 class="font-title text-title-lg text-primary font-bold">Asuransi Proteksi Glamping</h3>
-                </div>
-                <div class="p-4 border-l-2 border-primary-container bg-surface-container-low">
-                    <p class="font-body text-body-md text-on-surface leading-relaxed">
-                        Paket glamping premium dilengkapi <strong>Proteksi Perlengkapan Ekspedisi</strong> — perlindungan otomatis terhadap kerusakan akibat cuaca ekstrem, bencana alam, dan kejadian tak terduga.
-                    </p>
-                </div>
-                <ul class="space-y-4">
-                    @php
-                        $ketentuanAsuransi = [
-                            ['icon' => 'thunderstorm', 'title' => 'Force Majeure', 'desc' => 'Kerusakan akibat badai, petir, banjir, atau bencana alam tercatat BMKG ditanggung penuh tanpa potongan.'],
-                            ['icon' => 'cancel_schedule_send', 'title' => 'Pembatalan Bergaransi', 'desc' => 'Pembatalan >72 jam sebelum tanggal pengambilan mendapat refund 100%. Pembatalan 24–72 jam mendapat refund 50%.'],
-                            ['icon' => 'health_and_safety', 'title' => 'Kondisi Medis Darurat', 'desc' => 'Pembatalan karena kondisi medis anggota tim yang terdokumentasi mendapat proteksi refund penuh.'],
-                            ['icon' => 'policy', 'title' => 'Penutupan Jalur Resmi', 'desc' => 'Jika jalur ditutup resmi oleh Balai Taman Nasional, refund otomatis diproses tanpa biaya administrasi.'],
-                        ];
-                    @endphp
-                    @foreach($ketentuanAsuransi as $item)
                         <li class="flex items-start gap-3">
                             <span class="material-symbols-outlined text-[18px] text-primary mt-0.5 shrink-0">{{ $item['icon'] }}</span>
                             <div>

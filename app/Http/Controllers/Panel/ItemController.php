@@ -6,7 +6,7 @@ use App\Http\Controllers\Controller;
 use App\Models\Item;
 use App\Models\StaffLog;
 use Illuminate\Http\Request;
-use Illuminate\Support\Facades\Storage;
+use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Str;
 
 class ItemController extends Controller
@@ -37,7 +37,7 @@ class ItemController extends Controller
         $validated['slug'] = $this->generateUniqueSlug($request->nama);
 
         if ($request->hasFile('gambar')) {
-            $validated['gambar'] = $request->file('gambar')->store('items', 'public');
+            $validated['gambar'] = $this->simpanGambar($request->file('gambar'));
         }
 
         $item = Item::create($validated);
@@ -66,10 +66,8 @@ class ItemController extends Controller
         ]);
 
         if ($request->hasFile('gambar')) {
-            if ($item->gambar && ! str_starts_with(ltrim($item->gambar, '/'), 'images/')) {
-                Storage::disk('public')->delete($item->gambar);
-            }
-            $validated['gambar'] = $request->file('gambar')->store('items', 'public');
+            $this->hapusGambar($item->gambar);
+            $validated['gambar'] = $this->simpanGambar($request->file('gambar'));
         }
 
         // Re-generate slug only if name changed
@@ -90,9 +88,7 @@ class ItemController extends Controller
         $nama = $item->nama;
         $id   = $item->id;
 
-        if ($item->gambar && ! str_starts_with(ltrim($item->gambar, '/'), 'images/')) {
-            Storage::disk('public')->delete($item->gambar);
-        }
+        $this->hapusGambar($item->gambar);
 
         $item->delete();
 
@@ -100,6 +96,33 @@ class ItemController extends Controller
 
         return redirect()->route('panel.items.index')
             ->with('success', "Item \"{$nama}\" berhasil dihapus.");
+    }
+
+    private function simpanGambar(UploadedFile $file): string
+    {
+        $folder = public_path('images/uploads');
+
+        if (! is_dir($folder)) {
+            mkdir($folder, 0755, true);
+        }
+
+        $nama = Str::random(40) . '.' . $file->extension();
+        $file->move($folder, $nama);
+
+        return 'images/uploads/' . $nama;
+    }
+
+    private function hapusGambar(?string $path): void
+    {
+        if (! $path) {
+            return;
+        }
+
+        $path = ltrim($path, '/');
+
+        if (str_starts_with($path, 'images/uploads/') && file_exists(public_path($path))) {
+            @unlink(public_path($path));
+        }
     }
 
     private function generateUniqueSlug(string $nama, ?int $excludeId = null): string

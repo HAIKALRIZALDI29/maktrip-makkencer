@@ -6,8 +6,8 @@ use App\Http\Controllers\Controller;
 use App\Models\Article;
 use App\Models\StaffLog;
 use Illuminate\Http\Request;
+use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\Auth;
-use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Str;
 
 class ArticleController extends Controller
@@ -35,7 +35,7 @@ class ArticleController extends Controller
         $validated['slug']    = $this->generateUniqueSlug($request->judul);
 
         if ($request->hasFile('gambar')) {
-            $validated['gambar'] = $request->file('gambar')->store('articles', 'public');
+            $validated['gambar'] = $this->simpanGambar($request->file('gambar'));
         }
 
         $article = Article::create($validated);
@@ -60,10 +60,8 @@ class ArticleController extends Controller
         ]);
 
         if ($request->hasFile('gambar')) {
-            if ($article->gambar && ! str_starts_with(ltrim($article->gambar, '/'), 'images/')) {
-                Storage::disk('public')->delete($article->gambar);
-            }
-            $validated['gambar'] = $request->file('gambar')->store('articles', 'public');
+            $this->hapusGambar($article->gambar);
+            $validated['gambar'] = $this->simpanGambar($request->file('gambar'));
         }
 
         if ($request->judul !== $article->judul) {
@@ -83,9 +81,7 @@ class ArticleController extends Controller
         $judul = $article->judul;
         $id    = $article->id;
 
-        if ($article->gambar && ! str_starts_with(ltrim($article->gambar, '/'), 'images/')) {
-            Storage::disk('public')->delete($article->gambar);
-        }
+        $this->hapusGambar($article->gambar);
 
         $article->delete();
 
@@ -93,6 +89,33 @@ class ArticleController extends Controller
 
         return redirect()->route('panel.articles.index')
             ->with('success', "Artikel \"{$judul}\" berhasil dihapus.");
+    }
+
+    private function simpanGambar(UploadedFile $file): string
+    {
+        $folder = public_path('images/uploads');
+
+        if (! is_dir($folder)) {
+            mkdir($folder, 0755, true);
+        }
+
+        $nama = Str::random(40) . '.' . $file->extension();
+        $file->move($folder, $nama);
+
+        return 'images/uploads/' . $nama;
+    }
+
+    private function hapusGambar(?string $path): void
+    {
+        if (! $path) {
+            return;
+        }
+
+        $path = ltrim($path, '/');
+
+        if (str_starts_with($path, 'images/uploads/') && file_exists(public_path($path))) {
+            @unlink(public_path($path));
+        }
     }
 
     private function generateUniqueSlug(string $judul, ?int $excludeId = null): string
