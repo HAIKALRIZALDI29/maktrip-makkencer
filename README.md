@@ -1,58 +1,47 @@
-<p align="center"><a href="https://laravel.com" target="_blank"><img src="https://raw.githubusercontent.com/laravel/art/master/logo-lockup/5%20SVG/2%20CMYK/1%20Full%20Color/laravel-logolockup-cmyk-red.svg" width="400" alt="Laravel Logo"></a></p>
+# Maktrip MakKencer — Aplikasi Manajemen Reservasi Persewaan Alat Camping
 
-<p align="center">
-<a href="https://github.com/laravel/framework/actions"><img src="https://github.com/laravel/framework/workflows/tests/badge.svg" alt="Build Status"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/dt/laravel/framework" alt="Total Downloads"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/v/laravel/framework" alt="Latest Stable Version"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/l/laravel/framework" alt="License"></a>
-</p>
+Aplikasi web untuk memesan sewa alat camping dan gunung secara online, dengan pengecekan stok per rentang tanggal, pembayaran sandbox, pembatalan, serta panel pengelolaan untuk staff dan admin.
 
-## About Laravel
+Proyek Mata Kuliah Pemrograman Web, Program Studi Pendidikan Teknik Informatika dan Komputer, Universitas Sebelas Maret.
 
-Laravel is a web application framework with expressive, elegant syntax. We believe development must be an enjoyable and creative experience to be truly fulfilling. Laravel takes the pain out of development by easing common tasks used in many web projects, such as:
+- **Website:** https://maktripmakkencer.cu.ma/
+- **Branch yang dinilai:** `main`
 
-- [Simple, fast routing engine](https://laravel.com/docs/routing).
-- [Powerful dependency injection container](https://laravel.com/docs/container).
-- Multiple back-ends for [session](https://laravel.com/docs/session) and [cache](https://laravel.com/docs/cache) storage.
-- Expressive, intuitive [database ORM](https://laravel.com/docs/eloquent).
-- Database agnostic [schema migrations](https://laravel.com/docs/migrations).
-- [Robust background job processing](https://laravel.com/docs/queues).
-- [Real-time event broadcasting](https://laravel.com/docs/broadcasting).
+## Anggota Kelompok
 
-Laravel is accessible, powerful, and provides tools required for large, robust applications.
+| Nama | NIM | Tanggung jawab |
+|---|---|---|
+| Naufal Daaris Farqad | K3524015 | Migration staff/admin (cancellations, articles, staff_logs), fungsi staff dan admin, Use Case Diagram dan ERD, UI/UX, dokumentasi |
+| Muhamad Haikal Rizaldi | K3524029 | Migration user/guest (users, items, bookings, booking_items), fungsi guest dan user, Flowchart, UI/UX, dokumentasi |
 
-## Learning Laravel
+## Fitur
 
-Laravel has the most extensive and thorough [documentation](https://laravel.com/docs) and video tutorial library of all modern web application frameworks, making it a breeze to get started with the framework.
+**Guest:** beranda dengan 3 grafik ringkasan, katalog alat dengan filter kategori, artikel, cek booking (kode + email/telepon) dengan QR dummy dan checklist kondisi alat, registrasi dan login.
 
-In addition, [Laracasts](https://laracasts.com) contains thousands of video tutorials on a range of topics including Laravel, modern PHP, unit testing, and JavaScript. Boost your skills by digging into our comprehensive video library.
+**User:** keranjang multi-item, validasi stok per rentang tanggal, checkout dengan pembayaran sandbox, riwayat reservasi, ubah profil, dan pengajuan pembatalan (status pending/approved/rejected terlihat di profil).
 
-You can also watch bite-sized lessons with real-world projects on [Laravel Learn](https://laravel.com/learn), where you will be guided through building a Laravel application from scratch while learning PHP fundamentals.
+**Staff:** dashboard, CRUD alat dan artikel, daftar transaksi, pemeriksaan kondisi alat saat kembali (baik/rusak/hilang beserta biaya penggantian), penyelesaian transaksi, serta proses pembatalan dan refund.
 
-## Agentic Development
+**Admin:** semua fitur staff, ditambah manajemen akun pengguna dan log aktivitas staff.
 
-Laravel's predictable structure and conventions make it ideal for AI coding agents like Claude Code, Cursor, and GitHub Copilot. Install [Laravel Boost](https://laravel.com/docs/ai) to supercharge your AI workflow:
+## Aturan Bisnis Singkat
+
+- Rentang sewa dihitung inklusif; total sewa = tarif harian × jumlah × durasi.
+- Stok tersedia dihitung dari booking berstatus `confirmed` yang rentang tanggalnya beririsan. Pembatalan yang disetujui melepas stok.
+- Checkout berjalan dalam transaksi database dengan penguncian baris item agar dua checkout bersamaan tidak lolos cek stok yang sama.
+- Alat rusak atau hilang wajib diganti; biaya penggantian dicatat per item.
+- Pembayaran dan refund hanya simulasi (sandbox): sistem mencatat status dan nominal, tanpa transaksi uang nyata.
+
+## Teknologi
+
+PHP 8.3+, Laravel 13, Blade, Tailwind CSS 4, Vite, MySQL, Chart.js, OpenStreetMap (embed), Pest.
+
+## Pengujian
 
 ```bash
-composer require laravel/boost --dev
-
-php artisan boost:install
+php artisan test
 ```
 
-Boost provides your agent 15+ tools and skills that help agents build Laravel applications while following best practices.
+## Dokumentasi
 
-## Contributing
-
-Thank you for considering contributing to the Laravel framework! The contribution guide can be found in the [Laravel documentation](https://laravel.com/docs/contributions).
-
-## Code of Conduct
-
-In order to ensure that the Laravel community is welcoming to all, please review and abide by the [Code of Conduct](https://laravel.com/docs/contributions#code-of-conduct).
-
-## Security Vulnerabilities
-
-If you discover a security vulnerability within Laravel, please send an e-mail to Taylor Otwell via [taylor@laravel.com](mailto:taylor@laravel.com). All security vulnerabilities will be promptly addressed.
-
-## License
-
-The Laravel framework is open-sourced software licensed under the [MIT license](https://opensource.org/licenses/MIT).
+Laporan lengkap (use case diagram, ERD, flowchart, pembagian tugas, penggunaan AI, tampilan antarmuka, langkah instalasi dan deployment, serta akun demo) ada pada `Laporan_Akhir.pdf`.
